@@ -1,5 +1,5 @@
 {
-  "_instrucciones": "Plantilla de la Persona C (entregable C4). Adapta cada consulta al dataset real ANTES de ejecutar la comparación y completa 'relevantes' con los títulos de los artículos que deberían recuperarse, si se pueden identificar manualmente. Filtros admitidos: idioma, fecha_desde, fecha_hasta (AAAA-MM-DD).",
+  "_instrucciones": "Plantilla de la Persona C (entregable C4). Adapta cada consulta al dataset real ANTES de ejecutar la comparación y completa 'relevantes' con los títulos de los artículos que deberían recuperarse, si se pueden identificar manualmente. Filtros admitidos: idioma (es/en), fecha_desde, fecha_hasta (AAAA-MM-DD) y categoria; se pasan como parámetros, nunca se deducen del texto de la consulta. Con 'relevantes' completo, el script calcula Hit@k y MRR por estrategia.",
   "consultas": [
     {
       "id": "C01",

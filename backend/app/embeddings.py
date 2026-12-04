@@ -43,6 +43,27 @@ def embed_query(text: str, model_name: str) -> list[float]:
     return embed_texts([text], model_name)[0]
 
 
+def max_tokens(model_name: str) -> int:
+    """Longitud máxima de entrada del modelo (tokens especiales incluidos); lo demás se trunca."""
+    try:
+        return int(_load_model(model_name).max_seq_length)
+    except Exception as exc:
+        raise EmbeddingError(f"No se pudo cargar el modelo '{model_name}': {exc}") from exc
+
+
+def token_counter(model_name: str):
+    """Función que cuenta los tokens de un texto con el tokenizador real del modelo (sin especiales)."""
+    try:
+        tokenizer = _load_model(model_name).tokenizer
+    except Exception as exc:
+        raise EmbeddingError(f"No se pudo cargar el modelo '{model_name}': {exc}") from exc
+
+    def count(text: str) -> int:
+        return len(tokenizer.encode(text, add_special_tokens=False))
+
+    return count
+
+
 # --- Imágenes (CLIP) -------------------------------------------------------------------
 
 IMAGE_DOWNLOAD_TIMEOUT = 20  # segundos

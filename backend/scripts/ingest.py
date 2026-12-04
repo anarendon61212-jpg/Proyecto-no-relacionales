@@ -4,6 +4,7 @@ Ejemplos (desde la raíz del repositorio):
     python backend/scripts/ingest.py data/articulos_ejemplo.json
     python backend/scripts/ingest.py data/dataset.json --estrategias sentence-aware fixed-size
     python backend/scripts/ingest.py --desde-mongo          # re-procesa los artículos ya cargados
+    python backend/scripts/ingest.py data/dataset.json --solo-metadatos  # corrige metadatos sin re-embeber
 
 Formatos de entrada:
 - .json con una lista de artículos, o con un objeto {"articulos": [...], "imagenes": [...]}.
@@ -12,8 +13,18 @@ Cada artículo puede traer "imagenes" como objetos completos o como claves ("cla
 lista "imagenes" del archivo. Las imágenes de esa lista se cargan aunque ningún artículo
 las referencie.
 
-Es idempotente: un artículo se identifica por (titulo, fuente) y una imagen por su url;
-los chunks de cada estrategia se reemplazan por completo en cada ejecución.
+Campos del artículo: titulo, contenido_texto, idioma (es/en), fecha y fuente son obligatorios.
+Cualquier otro campo de la fuente (categoria, url, licencia, autor, tags, seccion...) se
+conserva tal cual: cada fuente trae metadatos distintos y MongoDB no obliga a uniformarlos.
+
+Es idempotente: un artículo se identifica por (titulo, fuente) y se reemplaza con lo que trae
+el archivo; una imagen se identifica por su url. Los chunks de cada estrategia se reemplazan
+por completo en cada ejecución.
+
+Los chunks copian idioma, fecha y categoria del artículo para poder prefiltrar en
+$vectorSearch (patrón extended reference). Al cambiar esos campos del artículo hay que
+sincronizar sus chunks: la ingesta lo hace siempre, y --solo-metadatos lo hace sin volver a
+generar los embeddings.
 """
 
 import argparse
@@ -27,12 +38,32 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pymongo import MongoClient, ReturnDocument
 from pymongo.errors import PyMongoError
 
-from app.chunking import ESTRATEGIAS, ESTRATEGIAS_EXPERIMENTO, chunk_text, parametros
+from app.chunking import (
+    ESTRATEGIAS,
+    ESTRATEGIAS_EXPERIMENTO,
+    MAX_TOKENS,
+    approx_tokens,
+    chunk_text,
+    parametros,
+)
 from app.config import get_settings
-from app.embeddings import EmbeddingError, ImageLoadError, embed_images, embed_texts, load_image
+from app.embeddings import (
+    EmbeddingError,
+    ImageLoadError,
+    embed_images,
+    embed_texts,
+    load_image,
+    max_tokens,
+    token_counter,
+)
 
 REQUIRED_FIELDS = ("titulo", "contenido_texto", "idioma", "fecha", "fuente")
-OPTIONAL_FIELDS = ("categoria", "url", "licencia")
+OPTIONAL_FIELDS = ("categoria", "url", "licencia", "autor")
+IDIOMAS = ("es", "en")
+# Campos que la ingesta calcula o que no deben venir del archivo.
+RESERVED_FIELDS = {"_id", "imagenes", "imagenes_relacionadas", "embedding"}
+# Metadatos del artículo que se copian en cada chunk para prefiltrar en $vectorSearch.
+CHUNK_METADATA = ("idioma", "fecha", "categoria")
 IMAGE_REQUIRED_FIELDS = ("url", "categoria")
 IMAGE_OPTIONAL_FIELDS = ("clave", "descripcion", "fuente", "licencia", "atribucion")
 
@@ -87,6 +118,23 @@ def normalize_image(raw) -> dict:
     return _text_fields(raw, IMAGE_REQUIRED_FIELDS, IMAGE_OPTIONAL_FIELDS, "imagen")
 
 
+def _extra_fields(raw: dict, known: set) -> dict:
+    """Metadatos propios de cada fuente (autor, tags, seccion...), conservados tal cual."""
+    extra = {}
+    for key, value in raw.items():
+        if key in known or key in RESERVED_FIELDS or value in (None, "", []):
+            continue
+        if not isinstance(key, str) or not key or key.startswith("$") or "." in key:
+            raise ValueError(f"artículo: nombre de campo inválido: {key!r}")
+        extra[key] = value.strip() if isinstance(value, str) else value
+    if "tags" in extra:
+        tags = extra["tags"]
+        if not isinstance(tags, list) or not all(isinstance(t, str) and t.strip() for t in tags):
+            raise ValueError("artículo: tags debe ser una lista de textos no vacíos")
+        extra["tags"] = list(dict.fromkeys(t.strip().lower() for t in tags))
+    return extra
+
+
 def normalize_article(raw: dict) -> tuple[dict, list]:
     """Valida el artículo. Devuelve el documento y sus imágenes (objetos o claves del catálogo)."""
     fields = _text_fields(
@@ -95,6 +143,10 @@ def normalize_article(raw: dict) -> tuple[dict, list]:
     if raw.get("fecha") in (None, ""):
         raise ValueError("artículo: faltan campos obligatorios o están vacíos: fecha")
     fields["fecha"] = parse_fecha(raw["fecha"])
+    fields["idioma"] = fields["idioma"].lower()
+    if fields["idioma"] not in IDIOMAS:
+        raise ValueError(f"artículo: idioma debe ser uno de {', '.join(IDIOMAS)} (llegó {raw['idioma']!r})")
+    fields.update(_extra_fields(raw, set(REQUIRED_FIELDS) | set(OPTIONAL_FIELDS)))
     images = []
     for image in raw.get("imagenes", []) or []:
         images.append(image.strip() if isinstance(image, str) else normalize_image(image))
@@ -126,12 +178,13 @@ def resolve_images(database, images: list, catalog_ids: dict) -> list:
 
 
 def upsert_article(database, article: dict, image_ids: list) -> object:
+    """Guarda el artículo tal como viene en el archivo (reemplazo completo, conserva el _id)."""
     document = dict(article)
     if image_ids:
         document["imagenes_relacionadas"] = image_ids
-    stored = database.articulos.find_one_and_update(
+    stored = database.articulos.find_one_and_replace(
         {"titulo": article["titulo"], "fuente": article["fuente"]},
-        {"$set": document},
+        document,
         upsert=True,
         projection={"_id": 1},
         return_document=ReturnDocument.AFTER,
@@ -139,26 +192,56 @@ def upsert_article(database, article: dict, image_ids: list) -> object:
     return stored["_id"]
 
 
+def chunk_metadata(article: dict) -> dict:
+    """Metadatos del artículo que se copian en sus chunks (los que existan)."""
+    return {field: article[field] for field in CHUNK_METADATA if article.get(field) is not None}
+
+
 def build_chunk_documents(
-    doc_id, article: dict, estrategia: str, embed, model_name: str, fecha_ingesta: datetime
+    doc_id,
+    article: dict,
+    estrategia: str,
+    embed,
+    model_name: str,
+    fecha_ingesta: datetime,
+    count=approx_tokens,
+    limit_tokens: int = MAX_TOKENS,
 ) -> list[dict]:
     """Chunks de un artículo con una estrategia, listos para insertar en `chunks`."""
-    texts = chunk_text(article["contenido_texto"], estrategia, embed=embed)
+    texts = chunk_text(
+        article["contenido_texto"], estrategia, embed=embed, count=count, max_tokens=limit_tokens
+    )
     vectors = embed(texts)
+    metadata = chunk_metadata(article)
     return [
         {
             "doc_id": doc_id,
             "chunk_index": index,
             "estrategia_chunking": estrategia,
-            "parametros_chunking": parametros(estrategia),
+            "parametros_chunking": parametros(estrategia, limit_tokens),
             "chunk_texto": text,
+            "num_tokens": count(text),
             "embedding": vector,
-            "idioma": article["idioma"],
+            **metadata,
             "modelo": model_name,
             "fecha_ingesta": fecha_ingesta,
         }
         for index, (text, vector) in enumerate(zip(texts, vectors))
     ]
+
+
+def sync_chunk_metadata(database, doc_id, article: dict) -> int:
+    """Copia idioma, fecha y categoria del artículo a todos sus chunks (todas las estrategias).
+
+    Sin esto, corregir la fecha o la categoría de un artículo dejaría sus chunks con el valor
+    viejo y el prefiltro de $vectorSearch devolvería resultados incorrectos.
+    """
+    metadata = chunk_metadata(article)
+    update: dict = {"$set": metadata}
+    missing = {field: "" for field in CHUNK_METADATA if field not in metadata}
+    if missing:
+        update["$unset"] = missing
+    return database.chunks.update_many({"doc_id": doc_id}, update).modified_count
 
 
 def replace_chunks(database, doc_id, estrategia: str, documents: list[dict]) -> None:
@@ -193,7 +276,11 @@ def parse_args(argv=None):
     )
     parser.add_argument(
         "--estrategias", nargs="+", choices=ESTRATEGIAS, default=list(ESTRATEGIAS_EXPERIMENTO),
-        help="Estrategias de chunking a generar (por defecto, sentence-aware y semantic).",
+        help="Estrategias de chunking a generar (por defecto, las tres; fixed-size es la línea base).",
+    )
+    parser.add_argument(
+        "--solo-metadatos", action="store_true",
+        help="Actualiza los artículos y copia idioma, fecha y categoria a sus chunks, sin re-generar chunks.",
     )
     parser.add_argument("--limite", type=int, default=None, help="Procesa solo los primeros N artículos.")
     parser.add_argument(
@@ -216,6 +303,8 @@ def main(argv=None) -> int:
 
     def embed(texts: list[str]) -> list[list[float]]:
         return embed_texts(texts, model_name)
+
+    count, limit_tokens = approx_tokens, MAX_TOKENS
 
     client = MongoClient(settings["mongodb_uri"], serverSelectionTimeoutMS=5000)
     database = client[settings["database_name"]]
@@ -240,8 +329,14 @@ def main(argv=None) -> int:
                 print(f"Imágenes del catálogo guardadas: {len(raw_images)}")
         if args.limite is not None:
             raw_articles = raw_articles[: args.limite]
-        print(f"Artículos a procesar: {len(raw_articles)} | estrategias: {', '.join(args.estrategias)}")
-        print(f"Modelo de embeddings: {model_name} (la primera vez se descarga)")
+        if args.solo_metadatos:
+            print(f"Artículos a procesar: {len(raw_articles)} | solo metadatos (sin re-generar chunks)")
+        else:
+            print(f"Artículos a procesar: {len(raw_articles)} | estrategias: {', '.join(args.estrategias)}")
+            print(f"Modelo de embeddings: {model_name} (la primera vez se descarga)")
+            # Los chunks se miden con el tokenizador real del modelo y su límite de entrada.
+            count, limit_tokens = token_counter(model_name), max_tokens(model_name)
+            print(f"Límite por chunk: {limit_tokens} tokens (incluye los especiales)")
 
         vistos: set = set()
         for position, raw in enumerate(raw_articles, start=1):
@@ -256,14 +351,22 @@ def main(argv=None) -> int:
                         raise ValueError("artículo duplicado en el archivo (mismo título y fuente)")
                     vistos.add(key)
                     doc_id = upsert_article(database, article, resolve_images(database, images, catalog_ids))
+                if args.solo_metadatos:
+                    synced = sync_chunk_metadata(database, doc_id, article)
+                    procesados += 1
+                    print(f"{etiqueta}: {synced} chunks actualizados")
+                    continue
                 counts = []
                 for estrategia in args.estrategias:
                     documents = build_chunk_documents(
-                        doc_id, article, estrategia, embed, model_name, fecha_ingesta
+                        doc_id, article, estrategia, embed, model_name, fecha_ingesta,
+                        count=count, limit_tokens=limit_tokens,
                     )
                     replace_chunks(database, doc_id, estrategia, documents)
                     counts.append(f"{estrategia}={len(documents)}")
                     total_chunks += len(documents)
+                # Las estrategias no procesadas en esta ejecución también quedan al día.
+                sync_chunk_metadata(database, doc_id, article)
                 procesados += 1
                 print(f"{etiqueta}: {', '.join(counts)}")
             except (ValueError, PyMongoError) as exc:
@@ -271,7 +374,7 @@ def main(argv=None) -> int:
                 fallidos += 1
                 print(f"{etiqueta}: OMITIDO ({exc})")
 
-        if not args.sin_imagenes:
+        if not args.sin_imagenes and not args.solo_metadatos:
             print(f"Generando embeddings de imágenes con {settings['image_model']}...")
             done, failed = embed_pending_images(database, settings["image_model"], args.reprocesar_imagenes)
             print(f"Imágenes con embedding nuevo: {done}")

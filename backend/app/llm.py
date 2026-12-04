@@ -38,7 +38,16 @@ def build_prompt(question: str, chunks: list[dict]) -> str:
     return f"Contexto:\n\n{contexto}\n\nPregunta: {question}"
 
 
-def generate_answer(question: str, chunks: list[dict], api_key: str, model: str) -> str:
+DEFAULT_TEMPERATURE = 0.0  # Reproducible: misma pregunta y mismo contexto, misma respuesta.
+
+
+def generate_answer(
+    question: str,
+    chunks: list[dict],
+    api_key: str,
+    model: str,
+    temperature: float = DEFAULT_TEMPERATURE,
+) -> str:
     if not api_key:
         raise LLMError("Falta GEMINI_API_KEY en el archivo .env; /rag la necesita para responder.")
 
@@ -50,7 +59,7 @@ def generate_answer(question: str, chunks: list[dict], api_key: str, model: str)
             contents=build_prompt(question, chunks),
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM_INSTRUCTION,
-                temperature=0.2,
+                temperature=temperature,
             ),
         )
     except errors.APIError as exc:

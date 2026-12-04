@@ -3,63 +3,105 @@
 from datetime import datetime
 
 RRF_K = 60  # Constante habitual de Reciprocal Rank Fusion.
-MAX_CHUNK_CANDIDATES = 200
+MAX_VECTOR_LIMIT = 200
 
 
 def article_filters(
-    idioma: str | None, fecha_desde: datetime | None, fecha_hasta: datetime | None, prefix: str = ""
+    idioma: str | None,
+    fecha_desde: datetime | None,
+    fecha_hasta: datetime | None,
+    categoria: str | None = None,
 ) -> dict:
-    """Filtros de idioma y fecha sobre artículos (prefix='articulo.' tras un $lookup)."""
+    """Filtros de idioma, fecha y categoría para consultas con find() sobre `articulos`."""
     filters: dict = {}
     if idioma:
-        filters[f"{prefix}idioma"] = idioma
+        filters["idioma"] = idioma
+    if categoria:
+        filters["categoria"] = categoria
     date_filter = {}
     if fecha_desde:
         date_filter["$gte"] = fecha_desde
     if fecha_hasta:
         date_filter["$lte"] = fecha_hasta
     if date_filter:
-        filters[f"{prefix}fecha"] = date_filter
+        filters["fecha"] = date_filter
     return filters
 
 
-def text_search(database, query: str, filters: dict, limit: int) -> list[dict]:
-    """Búsqueda $text sobre artículos, ordenada por relevancia textual."""
+def chunk_filters(
+    idioma: str | None = None,
+    fecha_desde: datetime | None = None,
+    fecha_hasta: datetime | None = None,
+    categoria: str | None = None,
+    estrategia: str | None = None,
+) -> dict:
+    """Prefiltro de $vectorSearch sobre los metadatos copiados en cada chunk.
+
+    Todos los campos usados aquí deben estar declarados como `filter` en el índice
+    vectorial (ver backend/scripts/init_db.py). $vectorSearch solo acepta operadores
+    como $eq, $gte, $lte y $and.
+    """
+    conditions: list[dict] = []
+    if estrategia:
+        conditions.append({"estrategia_chunking": {"$eq": estrategia}})
+    if idioma:
+        conditions.append({"idioma": {"$eq": idioma}})
+    if categoria:
+        conditions.append({"categoria": {"$eq": categoria}})
+    if fecha_desde:
+        conditions.append({"fecha": {"$gte": fecha_desde}})
+    if fecha_hasta:
+        conditions.append({"fecha": {"$lte": fecha_hasta}})
+    if not conditions:
+        return {}
+    return conditions[0] if len(conditions) == 1 else {"$and": conditions}
+
+
+def text_search(
+    database, query: str, filters: dict, limit: int, language: str | None = None
+) -> list[dict]:
+    """Búsqueda $text sobre artículos, ordenada por relevancia textual.
+
+    El índice usa language_override "idioma": cada artículo se indexa con las reglas de su
+    idioma. `language` aplica las mismas reglas (stemming y stop words) a la consulta.
+    """
+    text: dict = {"$search": query}
+    if language:
+        text["$language"] = language
     cursor = (
-        database.articulos.find(
-            {"$text": {"$search": query}, **filters},
-            {"score": {"$meta": "textScore"}},
-        )
+        database.articulos.find({"$text": text, **filters}, {"score": {"$meta": "textScore"}})
         .sort([("score", {"$meta": "textScore"})])
         .limit(limit)
     )
     return list(cursor)
 
 
-def chunk_search_pipeline(
-    index_name: str,
-    query_vector: list[float],
-    candidates: int,
-    estrategia: str | None,
-    filters: dict,
-) -> list[dict]:
-    """$vectorSearch sobre chunks + datos del artículo de origen.
+# Campos del artículo que se muestran con cada chunk. El $lookup ya no filtra: solo decora.
+ARTICLE_DISPLAY_FIELDS = {
+    "titulo": 1, "fuente": 1, "fecha": 1, "idioma": 1, "categoria": 1, "url": 1,
+    "imagenes_relacionadas": 1,
+}
 
-    La estrategia se filtra dentro de $vectorSearch (es un campo filter del índice).
-    Idioma y fechas se filtran después sobre el artículo, porque ahí son obligatorios;
-    por eso se piden más candidatos de los que se devuelven.
+
+def chunk_search_pipeline(
+    index_name: str, query_vector: list[float], limit: int, filters: dict
+) -> list[dict]:
+    """$vectorSearch con prefiltro sobre los chunks + datos del artículo de origen.
+
+    Idioma, fecha, categoría y estrategia están copiados en cada chunk (patrón extended
+    reference), así que el filtro se aplica dentro de $vectorSearch y siempre se obtienen
+    `limit` resultados que cumplen los filtros, sin pedir candidatos de más.
     """
     vector_stage: dict = {
         "index": index_name,
         "path": "embedding",
         "queryVector": query_vector,
-        "numCandidates": min(max(candidates * 10, 100), 10_000),
-        "limit": candidates,
+        "numCandidates": min(max(limit * 20, 100), 10_000),
+        "limit": limit,
     }
-    if estrategia:
-        vector_stage["filter"] = {"estrategia_chunking": {"$eq": estrategia}}
-
-    pipeline: list[dict] = [
+    if filters:
+        vector_stage["filter"] = filters
+    return [
         {"$vectorSearch": vector_stage},
         {"$addFields": {"score": {"$meta": "vectorSearchScore"}}},
         {"$project": {"embedding": 0}},
@@ -69,28 +111,22 @@ def chunk_search_pipeline(
                 "localField": "doc_id",
                 "foreignField": "_id",
                 "as": "articulo",
-                "pipeline": [{"$project": {"contenido_texto": 0}}],
+                "pipeline": [{"$project": ARTICLE_DISPLAY_FIELDS}],
             }
         },
         {"$unwind": "$articulo"},
     ]
-    if filters:
-        pipeline.append({"$match": filters})
-    return pipeline
 
 
 def vector_search_chunks(
-    database,
-    index_name: str,
-    query_vector: list[float],
-    limit: int,
-    estrategia: str | None = None,
-    filters: dict | None = None,
+    database, index_name: str, query_vector: list[float], limit: int, filters: dict | None = None
 ) -> list[dict]:
-    """Devuelve hasta `limit` chunks ordenados por similitud, con su artículo."""
-    candidates = min(limit * 10, MAX_CHUNK_CANDIDATES) if filters else limit
-    pipeline = chunk_search_pipeline(index_name, query_vector, candidates, estrategia, filters or {})
-    return list(database.chunks.aggregate(pipeline))[:limit]
+    """Devuelve hasta `limit` chunks ordenados por similitud, con su artículo.
+
+    `filters` es el resultado de chunk_filters().
+    """
+    pipeline = chunk_search_pipeline(index_name, query_vector, limit, filters or {})
+    return list(database.chunks.aggregate(pipeline))
 
 
 def group_chunks_by_article(chunks: list[dict], limit: int) -> list[dict]:

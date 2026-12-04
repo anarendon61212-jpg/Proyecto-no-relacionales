@@ -1,4 +1,8 @@
-"""Crea colecciones, validadores e índices requeridos para la Entrega 1."""
+"""Crea colecciones, validadores e índices (convencionales, de texto y vectoriales).
+
+Es idempotente: se puede ejecutar varias veces. Después, verifica que los índices
+vectoriales estén en estado READY con backend/scripts/verificar_indices.py.
+"""
 
 import json
 import sys
@@ -6,13 +10,29 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from pymongo import ASCENDING, MongoClient
+from pymongo import ASCENDING, DESCENDING, MongoClient
 from pymongo.errors import OperationFailure, PyMongoError
 from pymongo.operations import SearchIndexModel
 
 from app.config import IMAGE_VECTOR_DIMENSIONS, VECTOR_DIMENSIONS, get_settings
 
 
+IDIOMAS = ["es", "en"]
+ESTRATEGIAS = ["fixed-size", "sentence-aware", "semantic"]
+
+
+def embedding_schema(dimensions: int) -> dict:
+    return {
+        "bsonType": "array",
+        "minItems": dimensions,
+        "maxItems": dimensions,
+        "items": {"bsonType": "double"},
+    }
+
+
+# Validadores $jsonSchema (strict/error). Son la referencia única del esquema: el documento
+# docs/esquema-implementado.md los transcribe. additionalProperties no se restringe en
+# `articulos` porque cada fuente trae metadatos distintos (autor, tags, seccion...).
 VALIDATORS = {
     "articulos": {
         "$jsonSchema": {
@@ -21,12 +41,14 @@ VALIDATORS = {
             "properties": {
                 "titulo": {"bsonType": "string", "minLength": 1},
                 "contenido_texto": {"bsonType": "string", "minLength": 1},
-                "idioma": {"bsonType": "string", "minLength": 2},
+                "idioma": {"enum": IDIOMAS},
                 "fecha": {"bsonType": "date"},
-                "categoria": {"bsonType": "string"},
                 "fuente": {"bsonType": "string", "minLength": 1},
+                "categoria": {"bsonType": "string", "minLength": 1},
                 "url": {"bsonType": "string"},
                 "licencia": {"bsonType": "string"},
+                "autor": {"bsonType": "string"},
+                "tags": {"bsonType": "array", "items": {"bsonType": "string", "minLength": 1}},
                 "imagenes_relacionadas": {
                     "bsonType": "array",
                     "items": {"bsonType": "objectId"},
@@ -46,12 +68,8 @@ VALIDATORS = {
                 "fuente": {"bsonType": "string"},
                 "licencia": {"bsonType": "string"},
                 "atribucion": {"bsonType": "string"},
-                "embedding": {
-                    "bsonType": "array",
-                    "minItems": IMAGE_VECTOR_DIMENSIONS,
-                    "maxItems": IMAGE_VECTOR_DIMENSIONS,
-                    "items": {"bsonType": "double"},
-                },
+                # Opcional al insertar: la ingesta lo genera después de descargar la imagen.
+                "embedding": embedding_schema(IMAGE_VECTOR_DIMENSIONS),
                 "modelo_embedding": {"bsonType": "string"},
             },
         }
@@ -59,46 +77,102 @@ VALIDATORS = {
     "chunks": {
         "$jsonSchema": {
             "bsonType": "object",
+            # idioma y fecha son obligatorios: un chunk sin ellos quedaría fuera de toda
+            # búsqueda filtrada. Se copian del artículo (patrón extended reference).
             "required": [
                 "doc_id",
                 "chunk_index",
                 "estrategia_chunking",
                 "chunk_texto",
+                "num_tokens",
                 "embedding",
+                "idioma",
+                "fecha",
                 "modelo",
                 "fecha_ingesta",
             ],
             "properties": {
                 "doc_id": {"bsonType": "objectId"},
                 "chunk_index": {"bsonType": "int", "minimum": 0},
-                "estrategia_chunking": {
-                    "enum": ["fixed-size", "sentence-aware", "semantic"]
-                },
+                "estrategia_chunking": {"enum": ESTRATEGIAS},
+                "parametros_chunking": {"bsonType": "object"},
                 "chunk_texto": {"bsonType": "string", "minLength": 1},
-                "embedding": {
-                    "bsonType": "array",
-                    "minItems": VECTOR_DIMENSIONS,
-                    "maxItems": VECTOR_DIMENSIONS,
-                    "items": {"bsonType": "double"},
-                },
-                "idioma": {"bsonType": "string", "minLength": 2},
+                "num_tokens": {"bsonType": "int", "minimum": 1},
+                "embedding": embedding_schema(VECTOR_DIMENSIONS),
+                "idioma": {"enum": IDIOMAS},
+                "fecha": {"bsonType": "date"},
+                "categoria": {"bsonType": "string", "minLength": 1},
                 "modelo": {"bsonType": "string"},
                 "fecha_ingesta": {"bsonType": "date"},
+            },
+        }
+    },
+    "consultas": {
+        "$jsonSchema": {
+            "bsonType": "object",
+            "required": [
+                "pregunta",
+                "fecha",
+                "filtros",
+                "estrategia_chunking",
+                "k",
+                "modelo_embeddings",
+                "temperatura",
+                "recuperados",
+                "respuesta",
+            ],
+            "properties": {
+                "usuario_id": {"bsonType": "string", "minLength": 1},
+                "pregunta": {"bsonType": "string", "minLength": 1},
+                "fecha": {"bsonType": "date"},
+                "filtros": {
+                    "bsonType": "object",
+                    "properties": {
+                        "idioma": {"enum": IDIOMAS},
+                        "fecha_desde": {"bsonType": "date"},
+                        "fecha_hasta": {"bsonType": "date"},
+                        "categoria": {"bsonType": "string"},
+                    },
+                },
+                "estrategia_chunking": {"enum": ESTRATEGIAS},
+                "k": {"bsonType": "int", "minimum": 1},
+                "modelo_embeddings": {"bsonType": "string"},
+                "modelo_llm": {"bsonType": ["string", "null"]},
+                "temperatura": {"bsonType": "double", "minimum": 0},
+                "recuperados": {
+                    "bsonType": "array",
+                    "items": {
+                        "bsonType": "object",
+                        "required": ["rank", "chunk_id", "doc_id", "chunk_index", "score"],
+                        "properties": {
+                            "rank": {"bsonType": "int", "minimum": 1},
+                            "chunk_id": {"bsonType": "objectId"},
+                            "doc_id": {"bsonType": "objectId"},
+                            "chunk_index": {"bsonType": "int", "minimum": 0},
+                            "score": {"bsonType": "double"},
+                        },
+                    },
+                },
+                "respuesta": {"bsonType": "string"},
             },
         }
     },
     "usuarios": {
         "$jsonSchema": {
             "bsonType": "object",
-            "required": ["usuario_id", "historial"],
+            "required": ["usuario_id"],
             "properties": {
                 "usuario_id": {"bsonType": "string", "minLength": 1},
+                "nombre": {"bsonType": "string"},
+                "email": {"bsonType": "string", "pattern": "^[^@\\s]+@[^@\\s]+$"},
+                # Resumen de las últimas consultas; el registro completo está en `consultas`.
                 "historial": {
                     "bsonType": "array",
                     "items": {
                         "bsonType": "object",
-                        "required": ["consulta", "fecha"],
+                        "required": ["consulta_id", "consulta", "fecha"],
                         "properties": {
+                            "consulta_id": {"bsonType": "objectId"},
                             "consulta": {"bsonType": "string"},
                             "fecha": {"bsonType": "date"},
                         },
@@ -108,6 +182,10 @@ VALIDATORS = {
         }
     },
 }
+
+# Campos `filter` del índice vectorial de chunks: los que acepta el prefiltro de $vectorSearch.
+CHUNK_VECTOR_FILTERS = ["estrategia_chunking", "idioma", "fecha", "categoria"]
+IMAGE_VECTOR_FILTERS = ["categoria"]
 
 
 UNAUTHORIZED_CODE = 13  # Código de MongoDB para operaciones sin permiso.
@@ -154,20 +232,70 @@ def ensure_vector_index(collection, name: str, definition: dict) -> None:
 
 
 TEXT_INDEX_NAME = "articulos_text_idx"
-TEXT_INDEX_LANGUAGE = "spanish"  # Stemming y stop words en español para $text.
+TEXT_INDEX_LANGUAGE = "spanish"  # Idioma por defecto si un artículo no indica el suyo.
+TEXT_LANGUAGE_OVERRIDE = "idioma"  # Cada artículo se indexa con las reglas de su idioma (es/en).
 
 
 def ensure_text_index(collection) -> None:
-    """Crea el índice de texto en español; si existía con otro idioma, lo recrea."""
+    """Crea el índice de texto bilingüe; si existía con otra configuración, lo recrea."""
     existing = collection.index_information().get(TEXT_INDEX_NAME)
-    if existing is not None and existing.get("default_language") != TEXT_INDEX_LANGUAGE:
+    if existing is not None and (
+        existing.get("default_language") != TEXT_INDEX_LANGUAGE
+        or existing.get("language_override") != TEXT_LANGUAGE_OVERRIDE
+    ):
         collection.drop_index(TEXT_INDEX_NAME)
-        print(f"Índice de texto recreado con idioma '{TEXT_INDEX_LANGUAGE}'.")
+        print("Índice de texto recreado con language_override 'idioma'.")
     collection.create_index(
         [("titulo", "text"), ("contenido_texto", "text")],
         name=TEXT_INDEX_NAME,
         default_language=TEXT_INDEX_LANGUAGE,
+        language_override=TEXT_LANGUAGE_OVERRIDE,
     )
+
+
+def ensure_indexes(database) -> None:
+    """Índices convencionales, cada uno ligado a un patrón de acceso."""
+    articulos, chunks = database.articulos, database.chunks
+    articulos.create_index([("fecha", ASCENDING), ("idioma", ASCENDING)], name="fecha_idioma_idx")
+    articulos.create_index([("categoria", ASCENDING)], name="categoria_idx")
+    articulos.create_index([("tags", ASCENDING)], name="tags_idx")  # Multikey: tags es un arreglo.
+    articulos.create_index([("titulo", ASCENDING), ("fuente", ASCENDING)], name="titulo_fuente_idx")
+    ensure_text_index(articulos)
+    # Reemplazo de los chunks de un artículo por estrategia y lectura en orden.
+    chunks.create_index(
+        [("doc_id", ASCENDING), ("estrategia_chunking", ASCENDING), ("chunk_index", ASCENDING)],
+        name="chunks_documento_estrategia_idx",
+    )
+    # Conteo de chunks por estrategia (estadísticas del experimento).
+    chunks.create_index(
+        [("estrategia_chunking", ASCENDING), ("doc_id", ASCENDING)], name="chunks_estrategia_doc_idx"
+    )
+    database.consultas.create_index(
+        [("usuario_id", ASCENDING), ("fecha", DESCENDING)], name="consultas_usuario_fecha_idx"
+    )
+    database.usuarios.create_index([("usuario_id", ASCENDING)], unique=True, name="usuario_id_unique_idx")
+    database.usuarios.create_index(
+        [("email", ASCENDING)],
+        unique=True,
+        name="email_unique_idx",
+        partialFilterExpression={"email": {"$type": "string"}},  # Solo usuarios con email.
+    )
+    database.imagenes.create_index([("url", ASCENDING)], unique=True, name="imagenes_url_unique_idx")
+    print("Índices convencionales listos.")
+
+
+def migrate_history(database) -> None:
+    """Quita del historial embebido las entradas antiguas sin consulta_id.
+
+    Antes el historial solo guardaba la pregunta, sin forma de reconstruir qué chunks se
+    recuperaron; con el validador nuevo esas entradas impedirían actualizar al usuario.
+    """
+    result = database.usuarios.update_many(
+        {"historial": {"$elemMatch": {"consulta_id": {"$exists": False}}}},
+        {"$pull": {"historial": {"consulta_id": {"$exists": False}}}},
+    )
+    if result.modified_count:
+        print(f"Historial migrado: {result.modified_count} usuarios sin entradas antiguas.")
 
 
 def main() -> None:
@@ -177,6 +305,8 @@ def main() -> None:
     try:
         client.admin.command("ping")
         existing = set(database.list_collection_names())
+        if "usuarios" in existing:
+            migrate_history(database)
         for name, validator in VALIDATORS.items():
             if name not in existing:
                 database.create_collection(
@@ -207,28 +337,17 @@ def main() -> None:
                     continue
             print(f"Colección lista: {name}")
 
-        database.articulos.create_index(
-            [("fecha", ASCENDING), ("idioma", ASCENDING)],
-            name="fecha_idioma_idx",
-        )
-        ensure_text_index(database.articulos)
-        database.chunks.create_index(
-            [("doc_id", ASCENDING), ("estrategia_chunking", ASCENDING), ("chunk_index", ASCENDING)],
-            name="chunks_documento_estrategia_idx",
-        )
-        database.usuarios.create_index([("usuario_id", ASCENDING)], unique=True, name="usuario_id_unique_idx")
-        database.imagenes.create_index([("url", ASCENDING)], unique=True, name="imagenes_url_unique_idx")
-        print("Índices convencionales listos.")
+        ensure_indexes(database)
 
         ensure_vector_index(
             database.chunks,
             settings["vector_index_name"],
-            vector_definition(VECTOR_DIMENSIONS, ["estrategia_chunking", "idioma"]),
+            vector_definition(VECTOR_DIMENSIONS, CHUNK_VECTOR_FILTERS),
         )
         ensure_vector_index(
             database.imagenes,
             settings["image_vector_index_name"],
-            vector_definition(IMAGE_VECTOR_DIMENSIONS, ["categoria"]),
+            vector_definition(IMAGE_VECTOR_DIMENSIONS, IMAGE_VECTOR_FILTERS),
         )
     finally:
         client.close()

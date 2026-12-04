@@ -3,8 +3,11 @@ import math
 import pytest
 
 from app.chunking import (
+    FIXED_SIZE,
+    MAX_TOKENS,
     SEMANTIC,
-    SENTENCE_AWARE,
+    SPECIAL_TOKENS,
+    approx_tokens,
     chunk_text,
     fixed_size_chunks,
     parametros,
@@ -22,12 +25,33 @@ def sentences(n, template="Oración número {i} con algo de texto."):
     return [template.format(i=i) for i in range(n)]
 
 
+def one_token(text):
+    """Contador de prueba: una palabra = un token."""
+    return len(text.split())
+
+
 def test_fixed_size_respeta_tamano_y_solapamiento():
-    chunks = fixed_size_chunks(words(25), size=10, overlap=3)
-    assert [len(c.split()) for c in chunks] == [10, 10, 10, 4]
-    assert chunks[0].split()[-3:] == chunks[1].split()[:3]
+    # Presupuesto: 12 - 2 especiales = 10 tokens; el solapamiento se limita a 10 // 4 = 2.
+    chunks = fixed_size_chunks(words(25), count=one_token, max_tokens=12)
+    assert [len(c.split()) for c in chunks] == [10, 10, 9]
+    assert chunks[0].split()[-2:] == chunks[1].split()[:2]
     assert chunks[-1].split()[-1] == "w24"
     assert fixed_size_chunks("") == []
+
+
+def test_fixed_size_con_el_limite_del_modelo():
+    budget = MAX_TOKENS - SPECIAL_TOKENS
+    chunks = fixed_size_chunks(words(400), count=one_token)
+    assert [len(c.split()) for c in chunks][0] == budget
+    overlap = FIXED_SIZE["solapamiento_tokens"]
+    assert chunks[0].split()[-overlap:] == chunks[1].split()[:overlap]
+
+
+def test_ningun_chunk_supera_el_limite_de_tokens():
+    texto = " ".join(sentences(60, template="La capacidad solar instalada {i} creció en 2024, según IRENA."))
+    for estrategia in ("fixed-size", "sentence-aware", "semantic"):
+        for chunk in chunk_text(texto, estrategia, embed=topic_embed, max_tokens=40):
+            assert approx_tokens(chunk) <= 40 - SPECIAL_TOKENS, estrategia
 
 
 def test_split_sentences_en_espanol_e_ingles():
@@ -50,7 +74,7 @@ def test_split_sentences_separa_titulos_y_listas_por_linea():
 
 
 def test_split_sentences_parte_texto_sin_puntuacion():
-    parts = split_sentences(words(40), max_words=10)
+    parts = split_sentences(words(40), count=one_token, max_tokens=12)
     assert all(len(p.split()) <= 10 for p in parts) and len(parts) > 1
 
 
@@ -64,11 +88,21 @@ def test_sentence_aware_cinco_oraciones_con_una_de_solapamiento():
     assert len(chunks) == 3
 
 
-def test_sentence_aware_respeta_el_tope_de_palabras():
-    s = sentences(5, template=" ".join(["palabra"] * 40) + " {i}.")  # 41 palabras c/u
+def test_sentence_aware_respeta_el_tope_de_tokens():
+    s = sentences(5, template=" ".join(["palabra"] * 40) + " {i}.")  # 42 tokens aproximados c/u
     chunks = sentence_aware_chunks(" ".join(s))
-    assert all(len(c.split()) <= SENTENCE_AWARE["max_palabras"] for c in chunks)
+    assert all(approx_tokens(c) <= MAX_TOKENS - SPECIAL_TOKENS for c in chunks)
     assert len(chunks) >= 2
+    # El solapamiento se descarta si no cabe: ninguna oración queda fuera.
+    assert all(any(sentence in c for c in chunks) for sentence in s)
+
+
+def test_contador_de_tokens_inyectable():
+    # Con un tokenizador que cuenta más tokens (subpalabras), se generan más chunks.
+    texto = " ".join(sentences(10))
+    normal = sentence_aware_chunks(texto)
+    estricto = sentence_aware_chunks(texto, count=lambda t: approx_tokens(t) * 4)
+    assert len(estricto) > len(normal)
 
 
 def unit(vector):
@@ -109,6 +143,8 @@ def test_semantic_respeta_maximo_de_oraciones():
 def test_parametros_registran_version_y_umbral():
     assert parametros("semantic")["umbral_similitud"] == SEMANTIC["umbral_similitud"] == 0.80
     assert parametros("sentence-aware")["max_oraciones"] == 5
+    assert parametros("fixed-size")["max_tokens"] == MAX_TOKENS
+    assert parametros("fixed-size", 256)["max_tokens"] == 256
     assert "version" in parametros("fixed-size")
     with pytest.raises(ValueError):
         parametros("otra")

@@ -5,7 +5,13 @@
     "idioma": "es",
     "fecha": "2024-03-12",
     "fuente": "Datos de ejemplo",
-    "categoria": "medio ambiente"
+    "categoria": "medio ambiente",
+    "autor": "Redacción de ejemplo",
+    "tags": [
+      "agua",
+      "ciudades",
+      "infraestructura verde"
+    ]
   },
   {
     "titulo": "Bases de datos documentales en proyectos universitarios",
@@ -13,7 +19,12 @@
     "idioma": "es",
     "fecha": "2024-06-20",
     "fuente": "Datos de ejemplo",
-    "categoria": "tecnología"
+    "categoria": "tecnología",
+    "tags": [
+      "bases de datos",
+      "mongodb"
+    ],
+    "seccion": "Tecnología educativa"
   },
   {
     "titulo": "Huertas urbanas en terrazas y balcones",
@@ -21,7 +32,8 @@
     "idioma": "es",
     "fecha": "2024-09-05",
     "fuente": "Datos de ejemplo",
-    "categoria": "estilo de vida"
+    "categoria": "estilo de vida",
+    "autor": "Colectivo de ejemplo"
   },
   {
     "titulo": "Public libraries as digital learning hubs",
@@ -29,6 +41,11 @@
     "idioma": "en",
     "fecha": "2024-11-18",
     "fuente": "Datos de ejemplo",
-    "categoria": "educación"
+    "categoria": "educación",
+    "author_role": "Staff writer",
+    "tags": [
+      "libraries",
+      "digital inclusion"
+    ]
   }
 ]
