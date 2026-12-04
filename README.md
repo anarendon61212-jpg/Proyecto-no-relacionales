@@ -2,7 +2,7 @@
 
 Backend del Sistema RAG NoSQL (Persona B: Infraestructura y Backend): MongoDB Atlas, ingesta con chunking, búsqueda textual, vectorial e híbrida, búsqueda de imágenes con CLIP y respuestas RAG generadas con Google Gemini.
 
-Los planes de cada integrante están en `docs/`: Persona A (análisis y modelado), Persona B (infraestructura y backend) y Persona C (dataset y chunking).
+Los planes de cada integrante están en `docs/`: Persona A (análisis y modelado), Persona B (infraestructura y backend) y Persona C (dataset y chunking). El esquema tal como está en el código (colecciones, validadores, índices y decisiones de modelado) está en `docs/esquema-implementado.md`.
 
 ## Requisitos
 
@@ -27,7 +27,7 @@ Copia `.env.example` a `.env` y completa:
 
 - `MONGODB_URI`: la cadena de conexión de Atlas. Si tu contraseña tiene caracteres reservados en una URL, codifícala antes de usarla.
 - `GEMINI_API_KEY`: la API key de Gemini. Sin ella la API funciona, pero `/rag` responde `502`.
-- `GEMINI_MODEL`, `EMBEDDING_MODEL`, `IMAGE_MODEL` e `IMAGE_TEXT_MODEL`: opcionales; los valores del ejemplo sirven.
+- `GEMINI_MODEL`, `GEMINI_TEMPERATURE` (0 por defecto), `EMBEDDING_MODEL`, `IMAGE_MODEL` e `IMAGE_TEXT_MODEL`: opcionales; los valores del ejemplo sirven.
 
 No subas `.env` al repositorio.
 
@@ -36,9 +36,14 @@ No subas `.env` al repositorio.
 ```powershell
 python backend/scripts/check_connection.py
 python backend/scripts/init_db.py
+python backend/scripts/verificar_indices.py
 ```
 
-El inicializador crea o actualiza las colecciones `articulos`, `imagenes`, `chunks` y `usuarios`, aplica reglas de validación, crea los índices convencionales, compuesto y de texto (este último con idioma español), y solicita dos índices vectoriales de Atlas: `chunks_vector_index` sobre `chunks.embedding` (384 dimensiones, similitud coseno, filtros por `estrategia_chunking` e `idioma`) e `imagenes_vector_index` sobre `imagenes.embedding` (512 dimensiones, filtro por `categoria`). Atlas Free permite hasta tres índices de este tipo. Si Atlas M0 no permite crearlos desde el driver, el script imprime la definición JSON para crearlos desde **Search & Vector Search** en Atlas. Atlas puede tardar un momento en dejar el índice listo.
+El inicializador crea o actualiza las colecciones `articulos`, `imagenes`, `chunks`, `consultas` y `usuarios`, aplica los validadores, crea los índices convencionales (fecha/idioma, categoría, tags, chunks por documento y por estrategia, historial por usuario, email único) y el de texto (con `language_override: "idioma"`, así cada artículo se indexa en su idioma), y solicita dos índices vectoriales de Atlas: `chunks_vector_index` sobre `chunks.embedding` (384 dimensiones, similitud coseno, filtros `estrategia_chunking`, `idioma`, `fecha` y `categoria`) e `imagenes_vector_index` sobre `imagenes.embedding` (512 dimensiones, filtro `categoria`). Atlas Free permite hasta tres índices de este tipo. Si Atlas M0 no permite crearlos desde el driver, el script imprime la definición JSON para crearlos desde **Search & Vector Search** en Atlas.
+
+`verificar_indices.py` comprueba que todo exista y que los índices vectoriales estén en estado **READY** (Atlas tarda un momento en construirlos), avisa si hay chunks de un modelo anterior y guarda la salida en `resultados/verificacion_<fecha>.json` como evidencia de ejecución.
+
+> **Si ya tenías datos de la versión anterior:** el modelo de embeddings cambió y los chunks ahora requieren `fecha` y `num_tokens`. Ejecuta `init_db.py` y luego `ingest.py --desde-mongo` para regenerar todos los chunks.
 
 ## Cargar artículos y generar chunks
 
@@ -46,20 +51,21 @@ El inicializador crea o actualiza las colecciones `articulos`, `imagenes`, `chun
 python backend/scripts/ingest.py data/articulos_ejemplo.json
 ```
 
-El script de ingesta valida cada artículo, lo guarda en `articulos` (y sus imágenes en `imagenes`), lo divide en chunks con las estrategias `sentence-aware` y `semantic` y guarda cada chunk con su embedding en `chunks`. Después genera el embedding CLIP de las imágenes que aún no lo tienen. Se puede ejecutar varias veces: un artículo se identifica por `titulo` + `fuente`, una imagen por su `url`, y los chunks se reemplazan, no se duplican.
+El script de ingesta valida cada artículo, lo guarda en `articulos` (y sus imágenes en `imagenes`), lo divide en chunks con las tres estrategias (`fixed-size`, `sentence-aware` y `semantic`) y guarda cada chunk con su embedding, su número de tokens y una copia de `idioma`, `fecha` y `categoria` del artículo en `chunks`. Después genera el embedding CLIP de las imágenes que aún no lo tienen. Se puede ejecutar varias veces: un artículo se identifica por `titulo` + `fuente`, una imagen por su `url`, y los chunks se reemplazan, no se duplican.
 
 - `data/articulos_ejemplo.json` trae 4 artículos de prueba (3 en español y 1 en inglés) para probar la API de punta a punta.
 - Acepta un `.json` con una lista de artículos, un `.json` con `{"articulos": [...], "imagenes": [...]}` o un `.jsonl` con un artículo por línea.
 - `--estrategias sentence-aware fixed-size` elige las estrategias; `--limite 10` procesa solo los primeros artículos.
 - `--sin-imagenes` omite los embeddings de imágenes; `--reprocesar-imagenes` los regenera todos.
 - `--desde-mongo` vuelve a generar los chunks de los artículos que ya están en Atlas (por ejemplo, después de cambiar de modelo de embeddings).
+- `--solo-metadatos` actualiza los artículos y copia `idioma`, `fecha` y `categoria` a sus chunks sin regenerar embeddings (por ejemplo, si se corrigió la fecha de un artículo).
 
 ### Formato del dataset
 
 | Campo | Artículo | Imagen |
 |---|---|---|
-| Obligatorios | `titulo`, `contenido_texto`, `idioma` (`es`, `en`…), `fecha` (`2024-05-01` o ISO 8601), `fuente` | `url`, `categoria` |
-| Opcionales | `categoria`, `url`, `licencia`, `imagenes` | `clave`, `descripcion`, `fuente`, `licencia`, `atribucion` |
+| Obligatorios | `titulo`, `contenido_texto`, `idioma` (`es` o `en`), `fecha` (`2024-05-01` o ISO 8601), `fuente` | `url`, `categoria` |
+| Opcionales | `categoria`, `url`, `licencia`, `autor`, `tags` (lista de textos), `imagenes` y cualquier otro metadato de la fuente (`seccion`…), que se conserva tal cual | `clave`, `descripcion`, `fuente`, `licencia`, `atribucion` |
 
 La `url` de una imagen puede ser `https://...` o una ruta **relativa a la raíz del repositorio** (por ejemplo `data/imagenes/panel.jpg`), nunca una ruta absoluta de un computador. Un artículo enlaza sus imágenes en `imagenes`, como objetos completos o como la `clave` de una imagen de la lista `imagenes`:
 
@@ -96,15 +102,15 @@ Las imágenes de la lista se cargan aunque ningún artículo las referencie. Un 
 
 ### Estrategias de chunking
 
-Parámetros del plan de la Persona C (`backend/app/chunking.py`, versión 2.0). Cada chunk guarda su estrategia y sus parámetros en `parametros_chunking`.
+Parámetros del plan de la Persona C (`backend/app/chunking.py`, versión 3.0). Cada chunk guarda su estrategia y sus parámetros en `parametros_chunking`, y su tamaño en `num_tokens`.
 
 | Estrategia | Cómo divide el texto |
 |---|---|
+| `fixed-size` | Ventanas del máximo de tokens del modelo con 24 tokens de solapamiento, sin mirar dónde terminan las oraciones. Es la **línea base** del experimento. |
 | `sentence-aware` | Hasta 5 oraciones por chunk; la última oración se repite al inicio del siguiente (solapamiento de 1). |
 | `semantic` | Calcula el embedding de cada oración y corta cuando la similitud coseno entre dos oraciones consecutivas es menor que 0.80; cada chunk tiene entre 2 y 8 oraciones. |
-| `fixed-size` | Ventanas de 150 palabras con 30 de solapamiento. No forma parte del experimento; queda disponible como referencia. |
 
-Todas tienen un tope de 150 palabras para no exceder lo que `all-MiniLM-L6-v2` procesa sin truncar (256 tokens). Los títulos y elementos de listas se separan por línea, y un texto sin puntuación se divide en ventanas. El umbral 0.80 es el valor inicial del enunciado: con este modelo, oraciones consecutivas suelen tener similitudes menores, así que es probable que `semantic` corte a menudo y que el mínimo de 2 oraciones sea el que define muchos chunks. La comparación debe mostrar si conviene ajustarlo.
+El modelo `paraphrase-multilingual-MiniLM-L12-v2` procesa como máximo 128 tokens y trunca el resto sin avisar, así que ningún chunk pasa de ese límite (menos los 2 tokens especiales): la ingesta mide cada chunk con el tokenizador real del modelo y cierra el chunk antes de excederlo, aunque no haya llegado a 5 u 8 oraciones. Los títulos y elementos de listas se separan por línea, y una oración demasiado larga se divide en ventanas. El umbral 0.80 es el valor inicial del enunciado; la comparación debe mostrar si conviene ajustarlo.
 
 ## Ejecutar la API
 
@@ -113,8 +119,10 @@ uvicorn app.main:app --app-dir backend --reload
 ```
 
 - `GET /health`: comprueba la conexión a MongoDB (`503` si no está disponible; la API arranca de todos modos).
-- `POST /search`: busca artículos en modo `texto`, `vector` o `hibrido` (por defecto), con filtros de idioma, fechas y estrategia de chunking.
-- `POST /rag`: recupera los chunks más parecidos a la pregunta y genera con Gemini una respuesta que cita sus fuentes. Incluye las imágenes de los artículos usados.
+- `POST /search`: busca artículos en modo `texto`, `vector` o `hibrido` (por defecto), con filtros de idioma (`es`/`en`), fechas, categoría y estrategia de chunking. En los modos vectoriales los filtros se aplican dentro de `$vectorSearch` (prefiltro).
+- `POST /rag`: recupera los chunks más parecidos a la pregunta y genera con Gemini (temperatura 0) una respuesta que cita sus fuentes. Incluye las imágenes de los artículos usados y registra la consulta.
+- `GET /consultas/{consulta_id}`: registro completo de una consulta a `/rag` (filtros, k, modelos, chunks recuperados con su puntaje y respuesta).
+- `GET /usuarios/{usuario_id}/consultas?limit=20`: consultas de un usuario, de la más reciente a la más antigua.
 - `POST /imagenes/buscar`: imágenes que coinciden con una descripción en texto (español o inglés), con filtro opcional por `categoria`.
 - `POST /imagenes/similares`: imágenes visualmente parecidas a una ya guardada (`imagen_id`) o a una URL `http(s)`.
 - Cada imagen devuelta incluye los artículos que la referencian.
@@ -129,6 +137,7 @@ Ejemplo de `POST /search`:
   "query": "sostenibilidad ambiental",
   "modo": "hibrido",
   "idioma": "es",
+  "categoria": "energía solar",
   "fecha_desde": "2024-01-01T00:00:00Z",
   "fecha_hasta": "2024-12-31T23:59:59Z",
   "limit": 10
@@ -147,7 +156,9 @@ Ejemplo de `POST /rag`:
 }
 ```
 
-Si no se indica `estrategia_chunking`, `/rag` usa `sentence-aware`, para no mezclar fragmentos repetidos de dos estrategias; conviene cambiarlo a la que gane la comparación. La respuesta incluye `respuesta` (con citas como `[1]`), `modelo`, `fuentes` (los chunks usados, con título, fuente, fecha, score y fragmento) e `imagenes` (las imágenes enlazadas a esos artículos). Si se envía `usuario_id`, la pregunta se guarda en el historial del usuario (solo las 20 más recientes).
+Si no se indica `estrategia_chunking`, `/rag` usa `sentence-aware`, para no mezclar fragmentos repetidos de dos estrategias; conviene cambiarlo a la que gane la comparación. La respuesta incluye `consulta_id`, `respuesta` (con citas como `[1]`), `modelo`, `fuentes` (los chunks usados, con `chunk_id`, título, fuente, fecha, score y fragmento) e `imagenes` (las imágenes enlazadas a esos artículos).
+
+Cada llamada queda registrada completa en la colección `consultas`, con los `chunk_id` y puntajes recuperados, para poder reconstruir qué contexto recibió el LLM. Si se envía `usuario_id`, además se agrega un resumen (`consulta_id`, pregunta y fecha) al historial embebido del usuario, que guarda solo las 20 más recientes; el historial completo se consulta en `GET /usuarios/{usuario_id}/consultas`.
 
 Ejemplos de imágenes:
 
@@ -162,18 +173,24 @@ Ejemplos de imágenes:
 ## Comparar estrategias de chunking
 
 ```powershell
-python backend/scripts/comparar_estrategias.py --limite 5
+python backend/scripts/comparar_estrategias.py --limite 5 --con-respuesta
 ```
 
-Ejecuta las consultas de `data/consultas_experimentales.json` contra los chunks `sentence-aware` y `semantic` con las mismas condiciones (mismo embedding de la consulta, filtros, límite y modelo). La plantilla trae las diez preguntas semilla del plan de la Persona C: hay que adaptarlas al dataset real **antes** de ejecutar y, si se puede, llenar `relevantes` con los títulos de los artículos esperados.
+Ejecuta las consultas de `data/consultas_experimentales.json` contra los chunks de las tres estrategias con las mismas condiciones: mismo embedding de la consulta, mismos filtros, mismo k (`--limite`), mismo modelo y temperatura 0 para Gemini. `fixed-size` es la línea base. Los filtros (`idioma`, `fecha_desde`, `fecha_hasta`, `categoria`) se declaran como parámetros de cada consulta, no se deducen del texto. La plantilla trae las diez preguntas semilla del plan de la Persona C: hay que adaptarlas al dataset real **antes** de ejecutar y llenar `relevantes` con los títulos de los artículos que contienen la respuesta.
+
+Para las consultas con `relevantes`, calcula por estrategia:
+
+- **Hit@k**: 1 si algún chunk recuperado pertenece a un artículo relevante.
+- **MRR**: promedio de 1/posición del primer chunk relevante (0 si no aparece).
 
 Guarda en `resultados/`:
 
-- `comparacion_<fecha>.json`: lo recuperado por consulta y estrategia (y la respuesta de Gemini con `--con-respuesta`).
+- `comparacion_<fecha>.json`: lo recuperado por consulta y estrategia (`chunk_id`, puntaje, posición), Hit@k, MRR y la respuesta de Gemini con `--con-respuesta`.
 - `comparacion_<fecha>.csv`: una fila por chunk recuperado, con columnas vacías `relevancia`, `cobertura` y `precision` para calificar con la rúbrica.
-- `estadisticas_<fecha>.csv`: chunks por estrategia, chunks por artículo y longitud promedio, mínima y máxima en palabras.
+- `metricas_<fecha>.csv`: Hit@k y MRR promedio por estrategia.
+- `estadisticas_<fecha>.csv`: chunks por estrategia, chunks por artículo y longitud promedio en tokens y palabras.
 
-Si una consulta tiene `relevantes`, se calcula la precisión en k. Las consultas sin chunks que cumplan los filtros quedan marcadas como "sin evidencia".
+Las consultas sin chunks que cumplan los filtros quedan marcadas como "sin evidencia".
 
 ## Pruebas
 
@@ -182,8 +199,8 @@ pip install -r backend/requirements-dev.txt
 pytest backend/tests
 ```
 
-Las pruebas usan una base de datos y modelos simulados; no necesitan Atlas, el modelo de embeddings ni la API key de Gemini. Cubren la API (incluidas las imágenes), las estrategias de chunking, la ingesta y la comparación de estrategias.
+Las pruebas usan una base de datos y modelos simulados; no necesitan Atlas, el modelo de embeddings ni la API key de Gemini. Cubren la API (incluidas las imágenes y el registro de consultas), las estrategias de chunking, la ingesta, la comparación de estrategias, los validadores e índices, y que `docs/esquema-implementado.md` coincida con el código.
 
 ## Notas de alcance
 
-Crear el cluster, el usuario y la regla de IP se hace en la cuenta Atlas del equipo. La búsqueda vectorial compara la consulta con los chunks usando el modelo configurado en `EMBEDDING_MODEL` (por defecto `all-MiniLM-L6-v2`, 384 dimensiones); si se cambia el modelo, hay que regenerar los chunks con `python backend/scripts/ingest.py --desde-mongo`. Las imágenes usan CLIP (`clip-ViT-B-32`, 512 dimensiones) y las consultas de texto sobre imágenes usan su versión multilingüe alineada; los embeddings de texto y de imagen no son intercambiables y tienen índices separados.
+Crear el cluster, el usuario y la regla de IP se hace en la cuenta Atlas del equipo. La búsqueda vectorial compara la consulta con los chunks usando el modelo configurado en `EMBEDDING_MODEL` (por defecto `paraphrase-multilingual-MiniLM-L12-v2`, multilingüe, 384 dimensiones); si se cambia el modelo, hay que regenerar los chunks con `python backend/scripts/ingest.py --desde-mongo`. Las imágenes usan CLIP (`clip-ViT-B-32`, 512 dimensiones) y las consultas de texto sobre imágenes usan su versión multilingüe alineada; los embeddings de texto y de imagen no son intercambiables y tienen índices separados.

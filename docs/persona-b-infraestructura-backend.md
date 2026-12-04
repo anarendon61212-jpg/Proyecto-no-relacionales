@@ -6,21 +6,18 @@ Dejar reproducible la preparación técnica de la Entrega 1 del Sistema RAG NoSQ
 
 ## Qué quedó implementado
 
-- Configuración mediante `.env` para URI de MongoDB, base de datos, índices vectoriales, modelos de embeddings de texto e imagen y Gemini (`GEMINI_API_KEY`, `GEMINI_MODEL`). El archivo `.env` está excluido de Git.
-- Script de prueba de conexión mediante `ping`.
-- Inicializador idempotente de las colecciones `articulos`, `imagenes`, `chunks` y `usuarios`.
-- Validadores `$jsonSchema` con campos y tipos básicos. Los chunks requieren `doc_id`, `estrategia_chunking`, texto, fecha de ingesta y un vector de 384 componentes; además llevan `idioma` (copiado del artículo) y `parametros_chunking`. Los artículos admiten `url` y `licencia`; las imágenes, `clave`, `licencia`, `atribucion`, `modelo_embedding` y un vector de 512 componentes.
-- Índice compuesto `{ fecha: 1, idioma: 1 }`, índice de texto en título y contenido con idioma por defecto español (stemming y stop words en español; si existía en otro idioma, el script lo recrea), e índice compuesto para localizar chunks por documento y estrategia.
-- Solicitud de creación de dos índices de Atlas Vector Search: `chunks.embedding` (384 dimensiones, similitud coseno, filtros por `estrategia_chunking` e `idioma`) e `imagenes.embedding` (512 dimensiones, filtro por `categoria`), más un índice único por `imagenes.url`. Si el índice ya existía con otra definición, el script lo actualiza. Si M0 rechaza la operación desde el driver, el script imprime la definición para crearla desde la interfaz de Atlas.
-- API FastAPI con `GET /health`, `POST /search`, `POST /rag` y documentación automática en `/docs`. La API arranca aunque MongoDB no responda; en ese caso `/health` devuelve `503` y se recupera sola cuando la conexión vuelve.
-- `/search` con tres modos: `texto` (índice `$text`), `vector` (Atlas Vector Search sobre chunks, un resultado por artículo con su fragmento más parecido) e `hibrido` (por defecto; combina ambos rankings con Reciprocal Rank Fusion). Filtros por idioma, rango de fechas y estrategia de chunking.
-- `/rag`: genera el embedding de la pregunta, recupera los chunks más parecidos con `$vectorSearch` (unidos a su artículo con `$lookup`) y pide a Gemini una respuesta basada solo en ese contexto, citando los fragmentos como `[1]`, `[2]`. Devuelve también las fuentes usadas. Si no hay chunks relevantes, responde sin llamar a Gemini.
-- Búsqueda de imágenes con CLIP: `POST /imagenes/buscar` (por descripción en texto, con el codificador multilingüe alineado al de imágenes) y `POST /imagenes/similares` (por `imagen_id` o URL). Cada imagen incluye los artículos que la referencian, y `/rag` devuelve las imágenes de los artículos fuente (caso multimodal).
-- Historial de usuario: si `/rag` recibe `usuario_id`, guarda la pregunta embebida en `usuarios.historial`, limitada a las 20 más recientes con `$slice`.
-- Script de ingesta `backend/scripts/ingest.py`: valida artículos e imágenes desde JSON/JSONL (o re-procesa los artículos de Atlas con `--desde-mongo`), enlaza imágenes por `clave`, detecta duplicados, genera chunks `sentence-aware` y `semantic` con los parámetros del plan de C (`backend/app/chunking.py`), guarda cada chunk con su embedding normalizado y genera el embedding CLIP de las imágenes. Es idempotente: actualiza el artículo por `titulo` + `fuente`, la imagen por `url`, y reemplaza los chunks por estrategia.
-- Datos de prueba en `data/articulos_ejemplo.json` para recorrer el flujo completo: ingesta → `/search` → `/rag`.
-- Script `backend/scripts/comparar_estrategias.py` para el entregable C5: ejecuta las mismas consultas contra ambas estrategias y guarda JSON y CSV con lo recuperado, columnas para la rúbrica y estadísticas de chunks. Plantilla de consultas en `data/consultas_experimentales.json`.
-- Pruebas automatizadas con pytest (`backend/tests`), con base de datos y modelos simulados: API, imágenes, estrategias de chunking, ingesta y comparación.
+- Configuración mediante `.env` para URI de MongoDB, base de datos, índices vectoriales, modelos de embeddings de texto e imagen y Gemini (`GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_TEMPERATURE`). El archivo `.env` está excluido de Git.
+- Script de prueba de conexión mediante `ping` y script `verificar_indices.py` que comprueba colecciones, validadores, índices y el estado READY de los índices vectoriales, y guarda la salida como evidencia.
+- Inicializador idempotente de las colecciones `articulos`, `imagenes`, `chunks`, `consultas` y `usuarios`, con validadores `$jsonSchema` (strict/error). El esquema completo, con los validadores en JSON y las decisiones de modelado, está en `docs/esquema-implementado.md`, que una prueba mantiene igual al código.
+- Chunks con `idioma`, `fecha` y `categoria` copiados del artículo (patrón extended reference); `idioma` y `fecha` son obligatorios. La ingesta los resincroniza cuando cambian en el artículo (`--solo-metadatos` lo hace sin regenerar embeddings).
+- Índice vectorial `chunks_vector_index` (384 dimensiones, coseno) con filtros `estrategia_chunking`, `idioma`, `fecha` y `categoria`: los filtros de `/search`, `/rag` y del experimento se aplican dentro de `$vectorSearch` (prefiltro). Índice `imagenes_vector_index` (512 dimensiones, filtro `categoria`).
+- Índices convencionales: fecha/idioma, categoría, tags (multikey), título/fuente, chunks por documento/estrategia/orden, chunks por estrategia/documento, consultas por usuario/fecha, `usuario_id` único, email único parcial y URL de imagen única. Índice de texto con `language_override: "idioma"` (cada artículo se indexa en su idioma) y `$language` en la consulta cuando se filtra por idioma.
+- Modelo de texto multilingüe `paraphrase-multilingual-MiniLM-L12-v2` (384 dimensiones, entrada máxima de 128 tokens). El chunking mide con el tokenizador real del modelo para que ningún chunk se trunque, y guarda `num_tokens`.
+- API FastAPI con `GET /health`, `POST /search` (modos `texto`, `vector` e `hibrido` con RRF), `POST /rag` (Gemini con temperatura 0, citas `[n]`, fuentes con `chunk_id` e imágenes relacionadas), `GET /consultas/{consulta_id}`, `GET /usuarios/{usuario_id}/consultas`, búsqueda de imágenes por texto y por similitud, y documentación en `/docs`.
+- Historial híbrido: cada llamada a `/rag` se registra completa en `consultas` (filtros, k, modelos, temperatura, chunks recuperados con `chunk_id` y puntaje, respuesta); el usuario guarda embebido solo un resumen de sus últimas 20 consultas con `consulta_id`.
+- Ingesta `backend/scripts/ingest.py`: valida artículos (idioma `es`/`en`) e imágenes, conserva los metadatos propios de cada fuente (`autor`, `tags`, `seccion`…), genera por defecto las tres estrategias (`fixed-size` como línea base, `sentence-aware` y `semantic`) y los embeddings CLIP de las imágenes. Es idempotente.
+- Experimento `backend/scripts/comparar_estrategias.py`: mismas consultas, filtros, k y modelo para las tres estrategias; calcula Hit@k y MRR por estrategia, registra `chunk_id` y puntaje de cada chunk recuperado y genera la respuesta con temperatura 0.
+- Pruebas automatizadas con pytest (`backend/tests`), con base de datos y modelos simulados.
 
 ## Cómo ponerlo en marcha
 
@@ -44,7 +41,10 @@ Dejar reproducible la preparación técnica de la Entrega 1 del Sistema RAG NoSQ
 
    ```powershell
    python backend/scripts/init_db.py
+   python backend/scripts/verificar_indices.py
    ```
+
+   Si `verificar_indices.py` dice que un índice vectorial no está READY, espera un minuto y vuelve a ejecutarlo. Guarda su salida y una captura de Atlas como evidencia.
 
    Luego carga artículos y genera sus chunks (la primera vez descarga el modelo de embeddings):
 
@@ -60,14 +60,17 @@ Dejar reproducible la preparación técnica de la Entrega 1 del Sistema RAG NoSQ
 
 ## Esquema e índices
 
-| Colección | Uso | Índices/reglas principales |
-|---|---|---|
-| `articulos` | Artículos, metadatos e IDs de imágenes relacionadas | Campos obligatorios; compuesto fecha/idioma; texto en título y contenido (español) |
-| `imagenes` | Referencias y metadatos de imágenes | URL y categoría requeridas; colección separada para no duplicar archivos grandes |
-| `chunks` | Fragmentos y embeddings | `estrategia_chunking` requerido; `idioma` opcional; 384 dimensiones; índice por documento/estrategia; índice vectorial Atlas con filtros de estrategia e idioma |
-| `usuarios` | Usuario e historial pequeño embebido | Historial como arreglo; ID de usuario único |
+El detalle (validadores en JSON, índices con su patrón de acceso, ejemplos de documentos y justificación de cada decisión) está en `docs/esquema-implementado.md`. Resumen:
 
-El modelo de 384 dimensiones corresponde al ejemplo `all-MiniLM-L6-v2` del enunciado. Si el equipo cambia el modelo, debe cambiar `EMBEDDING_MODEL` en `.env` y `VECTOR_DIMENSIONS` en `backend/app/config.py`, volver a ejecutar `init_db.py` y regenerar los embeddings de los chunks con el mismo modelo. Atlas Free permite hasta tres índices Search/Vector Search; este diseño requiere uno vectorial. Si M0 rechaza crearlo mediante el driver, usa **Search & Vector Search** en la interfaz y pega la definición que muestra el script.
+| Colección | Uso | Reglas e índices principales |
+|---|---|---|
+| `articulos` | Artículos y metadatos variables por fuente | Obligatorios `titulo`, `contenido_texto`, `idioma` (`es`/`en`), `fecha`, `fuente`; índices fecha/idioma, categoría, tags, texto bilingüe |
+| `imagenes` | Imágenes y embedding CLIP | `url` y `categoria` obligatorios; URL única; índice vectorial de 512 dimensiones |
+| `chunks` | Fragmentos con embedding y metadatos copiados | `idioma`, `fecha`, `num_tokens` obligatorios; 384 dimensiones; índice vectorial con filtros estrategia/idioma/fecha/categoría |
+| `consultas` | Registro completo de cada llamada a `/rag` | `chunk_id`, `doc_id`, `score` por chunk recuperado; índice usuario/fecha |
+| `usuarios` | Usuario y resumen de consultas recientes | `usuario_id` único; email único si existe; historial con `consulta_id` |
+
+Si el equipo cambia el modelo de embeddings, debe cambiar `EMBEDDING_MODEL` en `.env` y, si cambia la dimensión, `VECTOR_DIMENSIONS` en `backend/app/config.py`; luego ejecutar `init_db.py` y regenerar los chunks con `ingest.py --desde-mongo`.
 
 ## Probar la API
 
@@ -78,6 +81,7 @@ Con el servidor corriendo, `GET http://127.0.0.1:8000/health` debe responder est
   "query": "sostenibilidad ambiental",
   "modo": "hibrido",
   "idioma": "es",
+  "categoria": "energía solar",
   "fecha_desde": "2024-01-01T00:00:00Z",
   "fecha_hasta": "2024-12-31T23:59:59Z",
   "limit": 10
@@ -98,13 +102,17 @@ El modo `texto` requiere artículos cargados y el índice de texto; los modos `v
 }
 ```
 
+La respuesta trae `consulta_id`; con él, `GET /consultas/{consulta_id}` devuelve el registro completo (qué chunks recibió Gemini y con qué puntaje).
+
 Códigos de error: `503` si MongoDB, el índice vectorial o el modelo de embeddings no están disponibles; `502` si falta `GEMINI_API_KEY` o Gemini devuelve un error (por ejemplo, cuota agotada).
 
 Para correr las pruebas: `pip install -r backend/requirements-dev.txt` y luego `pytest backend/tests`.
 
 ## Pendientes externos y siguiente fase
 
-El cluster, el usuario, la contraseña y la lista de IP permitidas dependen de la cuenta Atlas del equipo; el repositorio no contiene esas credenciales y por eso la conexión real queda pendiente de ejecutar localmente. Falta cargar el conjunto de artículos real del proyecto con `ingest.py` (en el formato descrito en el README) y ejecutar `comparar_estrategias.py` con las consultas adaptadas por C. Las búsquedas de imágenes requieren que el dataset incluya imágenes accesibles (URL o archivo en el repositorio). Si se cambia `EMBEDDING_MODEL`, hay que regenerar los chunks con `ingest.py --desde-mongo`. El nombre del modelo de Gemini (`GEMINI_MODEL`) puede cambiar con el tiempo; si Google lo retira, basta con actualizarlo en `.env`.
+- Ejecutar en Atlas `init_db.py`, la ingesta y `verificar_indices.py`, y guardar la salida y una captura de los índices en estado READY (evidencia que pidió la revisión). Quien tenga datos de la versión anterior debe regenerar los chunks (`ingest.py --desde-mongo`), porque cambió el modelo de embeddings.
+- Cargar el dataset real de C con `ingest.py` y ejecutar `comparar_estrategias.py` cuando C haya completado `relevantes` en las consultas.
+- El nombre del modelo de Gemini (`GEMINI_MODEL`) puede cambiar con el tiempo; si Google lo retira, basta con actualizarlo en `.env`.
 
 ## Coordinación con A y C
 
@@ -112,9 +120,9 @@ Acuerdos que B deja implementados y que A y C deben confirmar o pedir cambiar an
 
 | Tema | Qué dejó B | Qué falta confirmar |
 |---|---|---|
-| Contrato de datos (A2) | Campos y validadores descritos en el README (sección *Formato del dataset*) y en `backend/scripts/init_db.py`. | A congela nombres y tipos; cualquier cambio se refleja en `init_db.py` e `ingest.py`. |
-| Dataset (C1) | `ingest.py` lee `data/<archivo>.json` con `articulos` e `imagenes`; las imágenes pueden ser URL o rutas relativas como `data/imagenes/...`. | C entrega el dataset en esa ruta y decide si las imágenes van como archivos en el repositorio o como URLs. |
-| Chunking (C2, C3) | `backend/app/chunking.py` implementa `sentence-aware` (5 oraciones, solapamiento 1) y `semantic` (umbral 0.80, 2 a 8 oraciones) detrás de `chunk_text(texto, estrategia)`. | C revisa casos reales (abreviaturas, listas, inglés) y ajusta parámetros o reglas en ese módulo; la versión queda registrada en cada chunk. |
-| Modelos | Texto: `all-MiniLM-L6-v2` (384). Imágenes: `clip-ViT-B-32` (512) y su codificador de texto multilingüe. | Todo el equipo usa estos modelos; consultas y corpus deben compartir modelo. |
-| Experimento (C4, C5) | `comparar_estrategias.py` y la plantilla `data/consultas_experimentales.json`. | C adapta las diez consultas y define con A la rúbrica antes de ejecutar. |
-| Índices (A3) | `chunks_vector_index`, `imagenes_vector_index`, texto y compuesto fecha/idioma. | Confirmar en Atlas que los índices vectoriales estén en estado READY antes de presentarlos como creados. |
+| Contrato de datos (A2) | Esquema del código en `docs/esquema-implementado.md` (validadores generados desde `init_db.py`). | A usa esos nombres en su documento: `articulos` (no `documentos`), sin `articulo_id`/`documento_id` en imágenes, sin `num_chunks`, índice tipo `vectorSearch` (no `knnVector`), colección `consultas`. |
+| Dataset (C1) | `ingest.py` lee `data/<archivo>.json` con `articulos` e `imagenes`; idioma `es`/`en`; metadatos propios de cada fuente se conservan. | C entrega el dataset con fuentes reutilizables en español e inglés (Wikipedia, API abierta de The Guardian, agencias públicas) y decide si las imágenes van como archivos o URLs. |
+| Chunking (C2, C3) | `backend/app/chunking.py` (versión 3.0): `fixed-size` (línea base), `sentence-aware` y `semantic`, con tope de tokens del modelo. | C revisa casos reales y ajusta parámetros en ese módulo; la versión queda registrada en cada chunk. |
+| Modelos | Texto: `paraphrase-multilingual-MiniLM-L12-v2` (384, 128 tokens). Imágenes: `clip-ViT-B-32` (512) y `clip-ViT-B-32-multilingual-v1` para texto → imagen. Gemini con temperatura 0. | Todo el equipo usa estos modelos; A los actualiza en su documento. |
+| Experimento (C4, C5) | `comparar_estrategias.py` con Hit@k y MRR por estrategia, mismo k y temperatura 0; filtros como parámetros de cada consulta (incluida `categoria`). | C completa `relevantes` (y la respuesta esperada) para cada consulta y reemplaza la consulta de imagen → imagen por una textual. |
+| Índices (A3) | Ver tabla de índices en `docs/esquema-implementado.md`. | Confirmar con `verificar_indices.py` que los índices vectoriales estén en estado READY. |
