@@ -191,10 +191,17 @@ IMAGE_VECTOR_FILTERS = ["categoria"]
 UNAUTHORIZED_CODE = 13  # Código de MongoDB para operaciones sin permiso.
 
 
+# Valores que Atlas agrega a la definición guardada aunque no se hayan pedido.
+VECTOR_FIELD_DEFAULTS = {"quantization": "none"}
+
+
 def vector_fields_key(definition: dict) -> list:
     """Normaliza los campos de un índice vectorial para compararlos sin importar el orden."""
+    def normalize(field: dict) -> dict:
+        return {k: v for k, v in field.items() if VECTOR_FIELD_DEFAULTS.get(k) != v}
+
     return sorted(
-        json.dumps(field, sort_keys=True) for field in definition.get("fields", [])
+        json.dumps(normalize(field), sort_keys=True) for field in definition.get("fields", [])
     )
 
 

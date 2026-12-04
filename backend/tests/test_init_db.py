@@ -94,3 +94,19 @@ def test_documento_del_esquema_coincide_con_el_codigo():
         assert json.dumps(validator, indent=2, ensure_ascii=False) in doc, name
     for dims, filters in ((384, init_db.CHUNK_VECTOR_FILTERS), (512, init_db.IMAGE_VECTOR_FILTERS)):
         assert json.dumps(init_db.vector_definition(dims, filters), indent=2) in doc
+
+
+def test_no_reconstruye_el_indice_si_atlas_agrega_valores_por_defecto():
+    definition = init_db.vector_definition(384, init_db.CHUNK_VECTOR_FILTERS)
+    stored = {"fields": [
+        {**f, "quantization": "none"} if f["type"] == "vector" else f
+        for f in reversed(definition["fields"])
+    ]}
+    collection = mock.MagicMock()
+    collection.list_search_indexes.return_value = [{"latestDefinition": stored}]
+    init_db.ensure_vector_index(collection, "chunks_vector_index", definition)
+    collection.update_search_index.assert_not_called()
+
+    stored["fields"][0] = {"type": "filter", "path": "otro"}
+    init_db.ensure_vector_index(collection, "chunks_vector_index", definition)
+    collection.update_search_index.assert_called_once()
