@@ -50,10 +50,25 @@ def test_similares_errores_de_id(client, database):
     assert client.post("/imagenes/similares", json={"imagen_id": str(IMG_1)}).status_code == 409
 
 
+def test_similares_por_clave_del_catalogo(client, database):
+    image_results(database)
+    database.imagenes.find_one.return_value = {"_id": IMG_1, "embedding": [0.2] * 512}
+    response = client.post("/imagenes/similares", json={"clave": "casa-bambu", "limit": 3})
+    assert response.status_code == 200
+    assert database.imagenes.find_one.call_args.args[0] == {"clave": "casa-bambu"}
+    pipeline = database.imagenes.aggregate.call_args.args[0]
+    assert pipeline[1] == {"$match": {"_id": {"$ne": IMG_1}}}
+
+    database.imagenes.find_one.return_value = None
+    response = client.post("/imagenes/similares", json={"clave": "no-existe"})
+    assert response.status_code == 404 and "clave" in response.json()["detail"]
+
+
 def test_similares_valida_la_fuente(client):
     assert client.post("/imagenes/similares", json={}).status_code == 422
     both = {"imagen_id": str(IMG_1), "url": "https://x/y.jpg"}
     assert client.post("/imagenes/similares", json=both).status_code == 422
+    assert client.post("/imagenes/similares", json={"clave": "x", "url": "https://x/y.jpg"}).status_code == 422
     assert client.post("/imagenes/similares", json={"url": "/etc/passwd"}).status_code == 422
 
 

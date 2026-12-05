@@ -1,0 +1,75 @@
+{
+  "_instrucciones": "Casos de la demostración (entregable 7) y casos de prueba obligatorios del enunciado. La Persona A elige las 5 consultas finales; adapta textos, categorías y claves al dataset real. Un caso con 'CAMBIAR' en sus valores no se ejecuta. 'variar' repite el caso con cada valor del campo indicado (sirve para comparar estrategias de chunking con la misma pregunta). Ejecuta: python backend/scripts/demostracion.py con la API corriendo.",
+  "casos": [
+    {
+      "id": "D1",
+      "nombre": "Búsqueda semántica",
+      "tipo": "texto-texto",
+      "endpoint": "/search",
+      "payload": {
+        "query": "¿Qué documentos hablan sobre sostenibilidad ambiental?",
+        "modo": "vector",
+        "limit": 5
+      }
+    },
+    {
+      "id": "D2",
+      "nombre": "Filtros híbridos: artículos en inglés sobre tecnología publicados en 2024",
+      "tipo": "texto-texto con filtros",
+      "endpoint": "/search",
+      "payload": {
+        "query": "technology",
+        "modo": "hibrido",
+        "idioma": "en",
+        "categoria": "tecnología",
+        "fecha_desde": "2024-01-01T00:00:00Z",
+        "fecha_hasta": "2024-12-31T23:59:59Z",
+        "limit": 10
+      }
+    },
+    {
+      "id": "D3",
+      "nombre": "Imágenes similares a una foto de arquitectura",
+      "tipo": "imagen-imagen",
+      "endpoint": "/imagenes/similares",
+      "payload": {
+        "clave": "CAMBIAR-por-la-clave-de-una-foto-de-arquitectura",
+        "limit": 5
+      }
+    },
+    {
+      "id": "D4",
+      "nombre": "Imágenes a partir de una descripción",
+      "tipo": "multimodal (texto-imagen)",
+      "endpoint": "/imagenes/buscar",
+      "payload": {
+        "texto": "edificios con arquitectura sostenible y techos verdes",
+        "limit": 5
+      }
+    },
+    {
+      "id": "D5",
+      "nombre": "RAG complejo: tendencias en energías renovables",
+      "tipo": "RAG multimodal (respuesta con fuentes e imágenes)",
+      "endpoint": "/rag",
+      "payload": {
+        "question": "Explica las principales tendencias en energías renovables según los documentos",
+        "limit": 5,
+        "usuario_id": "demo"
+      }
+    },
+    {
+      "id": "D6",
+      "nombre": "Comparativo de chunking: la misma pregunta con cada estrategia",
+      "tipo": "comparativo de chunking",
+      "endpoint": "/rag",
+      "payload": {
+        "question": "Explica las principales tendencias en energías renovables según los documentos",
+        "limit": 5
+      },
+      "variar": {
+        "estrategia_chunking": ["fixed-size", "sentence-aware", "semantic"]
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 """API del sistema RAG: búsqueda textual, vectorial e híbrida, y preguntas con Gemini."""
 
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Literal
 
 from bson import ObjectId
@@ -20,6 +20,7 @@ from app.embeddings import (
     load_image,
 )
 from app.llm import LLMError, generate_answer
+from app.rag import RagQuery, answer_question
 from app.retrieval import (
     MAX_VECTOR_LIMIT,
     article_filters,
@@ -32,10 +33,6 @@ from app.retrieval import (
     vector_search_chunks,
 )
 
-# Modelo híbrido del historial: cada llamada a /rag queda completa en `consultas` (chunks
-# recuperados, puntajes, modelos, respuesta) y el usuario guarda embebido solo un resumen
-# de sus últimas consultas, con la referencia consulta_id al registro completo.
-HISTORIAL_MAXIMO = 20
 
 app = FastAPI(
     title="API RAG NoSQL con MongoDB",
@@ -95,6 +92,10 @@ class ImageTextSearchRequest(BaseModel):
 
 class SimilarImagesRequest(BaseModel):
     imagen_id: str | None = Field(default=None, description="_id de una imagen ya guardada.")
+    clave: str | None = Field(
+        default=None, min_length=1, max_length=200,
+        description="Clave de una imagen del catálogo del dataset (campo `clave`).",
+    )
     url: str | None = Field(
         default=None, max_length=2000, description="URL http(s) de una imagen externa."
     )
@@ -103,8 +104,8 @@ class SimilarImagesRequest(BaseModel):
 
     @model_validator(mode="after")
     def exactly_one_source(self):
-        if bool(self.imagen_id) == bool(self.url):
-            raise ValueError("Envía imagen_id o url (solo uno de los dos).")
+        if sum(bool(value) for value in (self.imagen_id, self.clave, self.url)) != 1:
+            raise ValueError("Envía solo uno de: imagen_id, clave o url.")
         if self.url and not self.url.startswith(("http://", "https://")):
             raise ValueError("La url debe empezar por http:// o https://.")
         return self
@@ -200,38 +201,17 @@ def search(payload: SearchRequest, database=Depends(get_database)):
 def rag(payload: RagRequest, database=Depends(get_database)):
     """Recupera los chunks más relevantes y genera una respuesta citada con Gemini."""
     settings = get_settings()
-    question = payload.question.strip()
-    query_vector = query_embedding(question)
+    query = RagQuery(**payload.model_dump())
+    query_vector = query_embedding(query.question.strip())
     try:
-        chunks = vector_search_chunks(
-            database,
-            settings["vector_index_name"],
-            query_vector,
-            limit=payload.limit,
-            filters=chunk_filters(
-                payload.idioma, payload.fecha_desde, payload.fecha_hasta,
-                payload.categoria, payload.estrategia_chunking,
-            ),
-        )
+        result = answer_question(database, settings, query, query_vector, generate=generate_answer)
     except PyMongoError as exc:
         raise mongo_unavailable(exc, vector=True) from exc
-
-    if chunks:
-        try:
-            answer = generate_answer(
-                question, chunks, settings["gemini_api_key"], settings["gemini_model"],
-                temperature=settings["gemini_temperature"],
-            )
-        except LLMError as exc:
-            raise HTTPException(status_code=502, detail=str(exc)) from exc
-    else:
-        answer = (
-            "No encontré fragmentos relevantes con los filtros indicados, "
-            "así que no puedo responder con base en los artículos."
-        )
+    except LLMError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
 
     try:
-        imagenes = related_images(database, chunks)
+        imagenes = related_images(database, result.chunks)
     except PyMongoError:
         imagenes = []  # Las imágenes complementan la respuesta; no deben impedirla.
 
@@ -250,85 +230,18 @@ def rag(payload: RagRequest, database=Depends(get_database)):
             "score": chunk.get("score"),
             "fragmento": chunk.get("chunk_texto"),
         }
-        for number, chunk in enumerate(chunks, start=1)
+        for number, chunk in enumerate(result.chunks, start=1)
     ]
-
-    consulta_id = save_query(database, payload, question, chunks, answer, settings)
-
     return serialize_document(
         {
-            "consulta_id": consulta_id,
+            "consulta_id": result.consulta_id,
             "question": payload.question,
-            "respuesta": answer,
-            "modelo": settings["gemini_model"] if chunks else None,
+            "respuesta": result.answer,
+            "modelo": result.model,
             "fuentes": fuentes,
             "imagenes": imagenes,
         }
     )
-
-
-def save_query(database, payload: RagRequest, question: str, chunks, answer: str, settings):
-    """Registra la consulta completa en `consultas` y su resumen en el historial del usuario.
-
-    El registro permite reconstruir qué contexto recibió el LLM (chunk_id y puntaje de cada
-    chunk). Si MongoDB falla aquí no se pierde la respuesta: se devuelve consulta_id None.
-    """
-    fecha = datetime.now(timezone.utc)
-    filtros = {
-        key: value
-        for key, value in {
-            "idioma": payload.idioma,
-            "fecha_desde": payload.fecha_desde,
-            "fecha_hasta": payload.fecha_hasta,
-            "categoria": payload.categoria,
-        }.items()
-        if value is not None
-    }
-    consulta = {
-        "pregunta": question,
-        "fecha": fecha,
-        "filtros": filtros,
-        "estrategia_chunking": payload.estrategia_chunking,
-        "k": payload.limit,
-        "modelo_embeddings": settings["embedding_model"],
-        "modelo_llm": settings["gemini_model"] if chunks else None,
-        "temperatura": float(settings["gemini_temperature"]),
-        "recuperados": [
-            {
-                "rank": rank,
-                "chunk_id": chunk["_id"],
-                "doc_id": chunk["doc_id"],
-                "chunk_index": chunk.get("chunk_index"),
-                "score": float(chunk.get("score") or 0.0),
-            }
-            for rank, chunk in enumerate(chunks, start=1)
-        ],
-        "respuesta": answer,
-    }
-    if payload.usuario_id:
-        consulta["usuario_id"] = payload.usuario_id
-    try:
-        consulta_id = database.consultas.insert_one(consulta).inserted_id
-    except PyMongoError:
-        return None  # El registro es secundario: no debe impedir entregar la respuesta.
-
-    if payload.usuario_id:
-        try:
-            database.usuarios.update_one(
-                {"usuario_id": payload.usuario_id},
-                {
-                    "$push": {
-                        "historial": {
-                            "$each": [{"consulta_id": consulta_id, "consulta": question, "fecha": fecha}],
-                            "$slice": -HISTORIAL_MAXIMO,
-                        }
-                    }
-                },
-                upsert=True,
-            )
-        except PyMongoError:
-            pass
-    return consulta_id
 
 
 def parse_object_id(value: str, field: str) -> ObjectId:
@@ -404,16 +317,20 @@ def search_images_by_text(payload: ImageTextSearchRequest, database=Depends(get_
 
 @app.post("/imagenes/similares")
 def similar_images(payload: SimilarImagesRequest, database=Depends(get_database)):
-    """Busca imágenes visualmente parecidas a una imagen guardada o a una URL."""
+    """Busca imágenes visualmente parecidas a una imagen guardada (por _id o clave) o a una URL."""
     exclude_id = None
-    if payload.imagen_id:
-        exclude_id = parse_object_id(payload.imagen_id, "imagen_id")
+    if payload.imagen_id or payload.clave:
+        if payload.imagen_id:
+            query, campo = {"_id": parse_object_id(payload.imagen_id, "imagen_id")}, "imagen_id"
+        else:
+            query, campo = {"clave": payload.clave}, "clave"
         try:
-            image = database.imagenes.find_one({"_id": exclude_id}, {"embedding": 1})
+            image = database.imagenes.find_one(query, {"embedding": 1})
         except PyMongoError as exc:
             raise mongo_unavailable(exc, vector=False) from exc
         if image is None:
-            raise HTTPException(status_code=404, detail="No existe una imagen con ese imagen_id.")
+            raise HTTPException(status_code=404, detail=f"No existe una imagen con ese {campo}.")
+        exclude_id = image["_id"]
         if not image.get("embedding"):
             raise HTTPException(
                 status_code=409,

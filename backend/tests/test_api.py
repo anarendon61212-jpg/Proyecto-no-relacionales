@@ -5,6 +5,7 @@ from pymongo.errors import OperationFailure
 
 from app import main
 from app.llm import LLMError, build_prompt
+from app.rag import HISTORIAL_MAXIMO
 from conftest import ART_1, ART_2, ART_3, chunk
 
 
@@ -110,7 +111,7 @@ def test_rag_responde_con_fuentes_y_registra_la_consulta(client, database):
     update = database.usuarios.update_one.call_args
     assert update.kwargs["upsert"] is True
     push = update.args[1]["$push"]["historial"]
-    assert push["$slice"] == -main.HISTORIAL_MAXIMO
+    assert push["$slice"] == -HISTORIAL_MAXIMO
     assert push["$each"][0]["consulta_id"] == consulta_id
 
 
