@@ -1,12 +1,19 @@
 {
-  "_instrucciones": "Plantilla de la Persona C (entregable C4). Adapta cada consulta al dataset real ANTES de ejecutar la comparación y completa 'relevantes' con los títulos de los artículos que deberían recuperarse, si se pueden identificar manualmente. Filtros admitidos: idioma (es/en), fecha_desde, fecha_hasta (AAAA-MM-DD) y categoria; se pasan como parámetros, nunca se deducen del texto de la consulta. Con 'relevantes' completo, el script calcula Hit@k y MRR por estrategia.",
+  "_instrucciones": "Consultas experimentales fijas de la Persona C (entregable C4), alineadas con data/dataset.json. Incluyen 'relevantes' (títulos exactos del corpus para Hit@k y MRR) y 'respuesta_esperada' (referencia para evaluación).",
   "consultas": [
     {
       "id": "C01",
       "consulta": "¿Qué documentos hablan de sostenibilidad ambiental?",
       "intencion": "Búsqueda semántica general",
       "filtros": {},
-      "relevantes": []
+      "relevantes": [
+        "Economía circular",
+        "Circular economy",
+        "Movilidad sostenible",
+        "Desarrollo urbano sostenible: Integración del ecodiseño, la arquitectura bioclimática y la ingeniería ambiental para ciudades resilientes",
+        "Reuse and Recycling : Environmental Sustainability of Lithium-Ion Battery Energy Storage Systems"
+      ],
+      "respuesta_esperada": "El corpus aborda la sostenibilidad ambiental desde la economía circular (reutilización de recursos y reducción de residuos), la movilidad sostenible, el desarrollo urbano resiliente basado en ecodiseño y arquitectura bioclimática, y la sostenibilidad ambiental del reciclaje y reutilización de baterías de iones de litio."
     },
     {
       "id": "C02",
@@ -17,63 +24,133 @@
         "fecha_desde": "2024-01-01",
         "fecha_hasta": "2024-12-31"
       },
-      "relevantes": []
+      "relevantes": [
+        "Integrated Battery and Hydrogen Energy Storage for Enhanced Grid Power Savings and Green Hydrogen Utilization",
+        "A review of improvements on electric vehicle battery",
+        "Photovoltaic Effect and Efficiency of Perovskite Solar Cells",
+        "Advancing Offshore Renewable Energy: Integrative Approaches in Floating Offshore Wind Turbine-Oscillating Water Column Systems Using Artificial Intelligence-Driven Regressive Modeling and Proportional-Integral-Derivative Control",
+        "GREEN ARCHITECTURE AND ENERGY EFFICIENCY: A REVIEW OF INNOVATIVE DESIGN AND CONSTRUCTION TECHNIQUES"
+      ],
+      "respuesta_esperada": "Los artículos en inglés publicados en 2024 cubren avances en almacenamiento híbrido de baterías e hidrógeno verde para la red eléctrica, mejoras en baterías de vehículos eléctricos, eficiencia de células solares de perovskita, turbinas eólicas marinas flotantes integradas con inteligencia artificial y técnicas innovadoras de arquitectura verde."
     },
     {
       "id": "C03",
       "consulta": "¿Cuáles son las principales tendencias de energía renovable descritas en los documentos?",
       "intencion": "Síntesis de varios artículos",
       "filtros": {},
-      "relevantes": []
+      "relevantes": [
+        "Energía renovable",
+        "Renewable energy",
+        "Hidrógeno verde",
+        "Hibridación de energías renovables para producción de hidrógeno verde.",
+        "Revisión de literatura en el diseño de sistemas híbridos de energía para minimizar costos, emisiones y maximizar producción"
+      ],
+      "respuesta_esperada": "Las principales tendencias descritas incluyen la expansión de energías renovables (solar, eólica y geotérmica), la hibridación de fuentes renovables para optimizar costos y producción, la producción de hidrógeno verde mediante electrólisis con energía limpia y el despliegue de energía eólica marina."
     },
     {
       "id": "C04",
       "consulta": "¿Qué ventajas y límites de la energía solar aparecen en las fuentes?",
       "intencion": "Búsqueda semántica específica",
       "filtros": {},
-      "relevantes": []
+      "relevantes": [
+        "Energía solar",
+        "Energía solar fotovoltaica",
+        "Solar energy",
+        "Photovoltaics",
+        "Breakthroughs in Perovskite Solar Cells: Advancing Efficiency and Stability for Next-Generation Photovoltaics"
+      ],
+      "respuesta_esperada": "Entre las ventajas se destacan ser una fuente renovable abundante, de bajas emisiones operativas y con creciente eficiencia en tecnologías como la fotovoltaica y las células de perovskita. Como límites aparecen la intermitencia dependiente de la radiación solar, la necesidad de almacenamiento y los retos de estabilidad a largo plazo en nuevas células como las de perovskita."
     },
     {
       "id": "C05",
       "consulta": "¿Cómo comparan los artículos energía solar y eólica?",
       "intencion": "Comparación entre artículos",
       "filtros": {},
-      "relevantes": []
+      "relevantes": [
+        "Energía solar",
+        "Energía eólica",
+        "Solar energy",
+        "Wind power",
+        "Energía renovable",
+        "Offshore wind power"
+      ],
+      "respuesta_esperada": "Ambas se presentan como pilares renovables clave de la transición energética para desplazar combustibles fósiles; la energía solar aprovecha la radiación mediante sistemas fotovoltaicos o termosolares, mientras que la eólica convierte la energía cinética del viento mediante aerogeneradores terrestres y marinos (offshore), compartiendo retos de variabilidad e integración a la red."
     },
     {
       "id": "C06",
       "consulta": "¿Qué tecnologías se mencionan para mejorar la eficiencia energética?",
       "intencion": "Búsqueda semántica específica",
       "filtros": {},
-      "relevantes": []
+      "relevantes": [
+        "Red eléctrica inteligente",
+        "Smart grid",
+        "Almacenamiento de energía",
+        "Argentina - Informe Sobre Clima y Desarrollo del País : Background Note 5 - Evaluación de Medidas de Eficiencia Energética en Argentina : Un Enfoque de Insumo-Producto",
+        "Green Buildings: Human-Centered and Energy Efficiency Optimization Strategies",
+        "Optimizing passive solar design in Texas green buildings by integrating sustainable architectural features for maximum energy efficiency"
+      ],
+      "respuesta_esperada": "Se mencionan las redes eléctricas inteligentes (smart grids) para gestionar oferta y demanda, los sistemas de almacenamiento de energía en baterías e hidrógeno, el diseño solar pasivo y las estrategias de optimización energética en edificios verdes, además de medidas sectoriales de eficiencia energética evaluadas en informes nacionales."
     },
     {
       "id": "C07",
       "consulta": "¿Qué relación describen las fuentes entre movilidad eléctrica y sostenibilidad?",
       "intencion": "Síntesis de varios artículos",
       "filtros": {},
-      "relevantes": []
+      "relevantes": [
+        "Vehículo eléctrico",
+        "Electric vehicle",
+        "Movilidad sostenible",
+        "Sustainable transport",
+        "Sustainability challenges throughout the electric vehicle battery value chain",
+        "Métodos de reciclaje de las baterías utilizadas en vehículos eléctricos en el Ecuador"
+      ],
+      "respuesta_esperada": "Los vehículos eléctricos contribuyen a la movilidad sostenible al reducir emisiones directas en el transporte, especialmente cuando se cargan con electricidad renovable; sin embargo, su sostenibilidad integral depende de abordar los desafíos en toda la cadena de valor de las baterías de iones de litio y de implementar métodos efectivos de reutilización y reciclaje."
     },
     {
       "id": "C08",
       "consulta": "¿Qué soluciones aparecen para reducir emisiones en ciudades?",
       "intencion": "Búsqueda semántica general",
       "filtros": {},
-      "relevantes": []
+      "relevantes": [
+        "Neutralidad de carbono",
+        "Techo verde",
+        "Direct air capture",
+        "Las Ciudades Inteligentes y los Sistemas de Transporte Inteligentes y Sostenibles : El Caso de Seúl, Corea del Sur - Nota Didactica",
+        "Forerunner city or net-zero opportunist? Carbon dioxide removal in Stockholm, residual emissions and risks of mitigation deterrence",
+        "Climate policy in emerging economies: Evidence from China’s Low-Carbon City Pilot"
+      ],
+      "respuesta_esperada": "Las soluciones urbanas incluyen sistemas de transporte público inteligente y sostenible (como el caso de Seúl), programas piloto de ciudades bajas en carbono, estrategias de neutralidad de carbono y remoción de CO2 (como en Estocolmo y captura directa de aire), y soluciones de infraestructura verde como los techos verdes."
     },
     {
       "id": "C09",
       "consulta": "¿Qué ejemplos de arquitectura sostenible se describen o ilustran?",
       "intencion": "Búsqueda semántica específica",
       "filtros": {},
-      "relevantes": []
+      "relevantes": [
+        "Arquitectura sustentable",
+        "Arquitectura bioclimática",
+        "Sustainable architecture",
+        "Zero-energy building",
+        "Passive house",
+        "Modelo de gestión para proyectos de arquitectura bioclimática en Colombia: un enfoque integral",
+        "Gestión energética y sustentabilidad bioclimática del edificio administrativo de la Facultad de Ingeniería y Arquitectura de la Universidad de El Salvador"
+      ],
+      "respuesta_esperada": "Se describen enfoques como la arquitectura bioclimática, los edificios de energía cero (zero-energy buildings), el estándar Passive House, los techos verdes y casos concretos como modelos de gestión bioclimática en Colombia y la gestión energética sustentable de un edificio universitario en El Salvador."
     },
     {
       "id": "C10",
       "consulta": "¿Qué políticas o iniciativas climáticas se mencionan y qué objetivo tienen?",
       "intencion": "Síntesis de varios artículos",
       "filtros": {},
-      "relevantes": []
+      "relevantes": [
+        "Acuerdo de París",
+        "Paris Agreement",
+        "Políticas públicas para la transición energética argentina: pasado, presente y futuro",
+        "La política exterior argentina en torno a la Transición Energética: iniciativas nacionales e internacionales para la descarbonización",
+        "Propuesta de Sistema de Cuotas de Energías Renovables en Combustibles Líquidos y Gaseosos y Mecanismos para Incentivar Uso de Hidrógeno en Chile",
+        "Vietnam - Climate Change and Green Growth Development Policy Financing Project"
+      ],
+      "respuesta_esperada": "Se mencionan el Acuerdo de París (orientado a limitar el calentamiento global y reducir emisiones de gases de efecto invernadero), políticas públicas e iniciativas internacionales de descarbonización y transición energética en Argentina, cuotas de renovables e incentivos al hidrógeno en Chile, y programas de financiamiento de políticas climáticas y crecimiento verde en Vietnam."
     }
   ]
 }

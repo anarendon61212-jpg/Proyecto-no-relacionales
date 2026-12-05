@@ -1,0 +1,71 @@
+{
+  "generado_en": "2026-12-05T22:39:54Z",
+  "archivo_dataset": "data/dataset.json",
+  "total_articulos": 109,
+  "por_idioma": {
+    "es": 49,
+    "en": 60
+  },
+  "en_2024": 11,
+  "por_fuente": {
+    "Banco Mundial (Documents & Reports)": 23,
+    "OpenAlex (Acceso Abierto)": 40,
+    "Wikipedia (ES)": 22,
+    "Wikipedia (EN)": 24
+  },
+  "por_tipo_fuente": {
+    "informe_agencia": 23,
+    "articulo_academico": 40,
+    "enciclopedia": 46
+  },
+  "por_categoria": {
+    "movilidad_electrica": 20,
+    "tecnologia_verde": 24,
+    "arquitectura_sostenible": 18,
+    "energia_eolica": 16,
+    "cambio_climatico": 20,
+    "energia_solar": 11
+  },
+  "metadatos_variables_por_fuente": {
+    "Banco Mundial (Documents & Reports)": [
+      "numero_informe",
+      "organizacion",
+      "pais",
+      "region",
+      "tags",
+      "tipo_documento",
+      "tipo_fuente"
+    ],
+    "OpenAlex (Acceso Abierto)": [
+      "anio_publicacion",
+      "autor",
+      "citas",
+      "doi",
+      "institucion",
+      "revista",
+      "tags",
+      "tipo_fuente"
+    ],
+    "Wikipedia (ES)": [
+      "revision_id",
+      "tags",
+      "tipo_fuente",
+      "wiki_page_id"
+    ],
+    "Wikipedia (EN)": [
+      "revision_id",
+      "tags",
+      "tipo_fuente",
+      "wiki_page_id"
+    ]
+  },
+  "total_imagenes": 60,
+  "imagenes_compartidas_nm": 20,
+  "licencias": {
+    "Banco Mundial (Documents & Reports)": "CC BY 3.0 IGO (Banco Mundial)",
+    "OpenAlex (Acceso Abierto)": "CC BY / Open Access",
+    "Wikipedia (EN)": "CC BY-SA 4.0",
+    "Wikipedia (ES)": "CC BY-SA 4.0",
+    "Wikimedia Commons": "Creative Commons / Dominio Público con atribución"
+  }
+}
