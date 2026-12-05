@@ -30,6 +30,9 @@ def embedding_schema(dimensions: int) -> dict:
     }
 
 
+METRIC_SCHEMA = {"bsonType": ["double", "null"], "minimum": 0, "maximum": 1}
+
+
 # Validadores $jsonSchema (strict/error). Son la referencia única del esquema: el documento
 # docs/esquema-implementado.md los transcribe. additionalProperties no se restringe en
 # `articulos` porque cada fuente trae metadatos distintos (autor, tags, seccion...).
@@ -157,6 +160,42 @@ VALIDATORS = {
             },
         }
     },
+    "evaluaciones": {
+        "$jsonSchema": {
+            "bsonType": "object",
+            # Un documento por pregunta y estrategia evaluada con RAGAS (nota extra).
+            "required": [
+                "lote",
+                "par_id",
+                "pregunta",
+                "ground_truth",
+                "estrategia_chunking",
+                "faithfulness",
+                "answer_relevancy",
+                "context_recall",
+                "modelo_eval",
+                "modelo_juez",
+                "fecha",
+            ],
+            "properties": {
+                "lote": {"bsonType": "string", "minLength": 1},
+                "par_id": {"bsonType": "string", "minLength": 1},
+                "consulta_id": {"bsonType": "objectId"},
+                "pregunta": {"bsonType": "string", "minLength": 1},
+                "ground_truth": {"bsonType": "string", "minLength": 1},
+                "estrategia_chunking": {"enum": ESTRATEGIAS},
+                "num_contextos": {"bsonType": "int", "minimum": 0},
+                # null cuando RAGAS no pudo calcular la métrica (por ejemplo, cuota agotada).
+                "faithfulness": METRIC_SCHEMA,
+                "answer_relevancy": METRIC_SCHEMA,
+                "context_recall": METRIC_SCHEMA,
+                "modelo_eval": {"bsonType": "string"},
+                "modelo_juez": {"bsonType": "string"},
+                "modelo_embeddings": {"bsonType": "string"},
+                "fecha": {"bsonType": "date"},
+            },
+        }
+    },
     "usuarios": {
         "$jsonSchema": {
             "bsonType": "object",
@@ -280,6 +319,11 @@ def ensure_indexes(database) -> None:
     database.consultas.create_index(
         [("usuario_id", ASCENDING), ("fecha", DESCENDING)], name="consultas_usuario_fecha_idx"
     )
+    # Resultados de una ejecución de RAGAS por estrategia, y evaluación de una consulta.
+    database.evaluaciones.create_index(
+        [("lote", ASCENDING), ("estrategia_chunking", ASCENDING)], name="evaluaciones_lote_estrategia_idx"
+    )
+    database.evaluaciones.create_index([("consulta_id", ASCENDING)], name="evaluaciones_consulta_idx")
     database.usuarios.create_index([("usuario_id", ASCENDING)], unique=True, name="usuario_id_unique_idx")
     database.usuarios.create_index(
         [("email", ASCENDING)],

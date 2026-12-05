@@ -29,6 +29,7 @@ EXPECTED_INDEXES = {
     ],
     "chunks": ["chunks_documento_estrategia_idx", "chunks_estrategia_doc_idx"],
     "consultas": ["consultas_usuario_fecha_idx"],
+    "evaluaciones": ["evaluaciones_lote_estrategia_idx", "evaluaciones_consulta_idx"],
     "usuarios": ["usuario_id_unique_idx", "email_unique_idx"],
     "imagenes": ["imagenes_url_unique_idx"],
 }

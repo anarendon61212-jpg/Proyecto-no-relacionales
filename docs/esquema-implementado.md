@@ -10,6 +10,7 @@ Este documento describe el esquema **tal como está en el código**. La revisió
 | `imagenes` | Una imagen por documento (URL o ruta del repositorio), metadatos y embedding CLIP. | No guarda referencia al artículo (ver 3.4). |
 | `chunks` | Un fragmento de artículo por documento, con su embedding y metadatos copiados del artículo. | `doc_id`: `_id` del artículo. |
 | `consultas` | Registro completo de cada llamada a `/rag`: filtros, k, modelos, temperatura, chunks recuperados con puntaje y respuesta. | `usuario_id` (opcional); `recuperados[].chunk_id` y `recuperados[].doc_id`. |
+| `evaluaciones` | Puntajes de RAGAS (faithfulness, answer relevancy, context recall) por pregunta y estrategia. | `consulta_id`: `_id` de `consultas` (la respuesta evaluada). |
 | `usuarios` | Usuario y resumen de sus últimas 20 consultas. | `historial[].consulta_id`: `_id` de `consultas`. |
 
 Nombres que ya no se usan y deben salir del documento de A: `documentos` (es `articulos`), `documento_id` y `articulo_id` en imágenes (no existen), `knnVector` (el índice es de tipo `vectorSearch` con campos `type: "vector"`), `num_chunks` en artículos (cada estrategia genera una cantidad distinta; se cuenta con el índice `{estrategia_chunking, doc_id}`).
@@ -72,6 +73,27 @@ Los vectores se muestran recortados a tres valores para que el ejemplo sea legib
 }
 ```
 
+`evaluaciones` (el enunciado llama `id_consulta` a la referencia; en el código es `consulta_id`, igual que en `usuarios.historial`):
+
+```json
+{
+  "lote": "ragas-20261205-180000",
+  "par_id": "R01",
+  "consulta_id": {"$oid": "66a0d0000000000000000001"},
+  "pregunta": "¿Qué factores han reducido el costo de la energía solar fotovoltaica?",
+  "ground_truth": "La caída del precio de los módulos y la producción a gran escala.",
+  "estrategia_chunking": "sentence-aware",
+  "num_contextos": 5,
+  "faithfulness": 0.91,
+  "answer_relevancy": 0.87,
+  "context_recall": 0.78,
+  "modelo_eval": "ragas-0.4.4",
+  "modelo_juez": "gemini-3.8-flash",
+  "modelo_embeddings": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "fecha": {"$date": "2026-12-05T18:00:00Z"}
+}
+```
+
 `articulos` (los campos `autor`, `tags`, `seccion`… dependen de cada fuente y se conservan tal cual llegan):
 
 ```json
@@ -108,11 +130,15 @@ La escritura de consultas es frecuente y la lectura del historial es poco frecue
 - `usuarios.historial` guarda solo un resumen de las últimas 20 (`$push` con `$slice`) con `consulta_id` hacia el registro completo, para mostrar "consultas recientes" en una sola lectura.
 - El historial completo de un usuario se lee de `consultas` con el índice `{usuario_id: 1, fecha: -1}` (`GET /usuarios/{usuario_id}/consultas`).
 
-### 3.4 Artículo ↔ imagen: N:M en un solo lado
+### 3.4 Evaluaciones en su propia colección
+
+Cada evaluación de RAGAS es un documento aparte que referencia la consulta evaluada (`consulta_id`), en lugar de embeberse en `consultas`: una misma consulta puede evaluarse varias veces (otro juez, otra versión de RAGAS) y las evaluaciones se leen agrupadas por ejecución (`lote`) y estrategia para comparar promedios, no junto con cada consulta. Las métricas que RAGAS no pudo calcular se guardan como `null`, no como 0, para no bajar el promedio con un fallo técnico.
+
+### 3.5 Artículo ↔ imagen: N:M en un solo lado
 
 Una misma foto (por ejemplo, de Wikimedia Commons) puede ilustrar varios artículos, así que la relación es N:M. Se guarda en un solo lado, `articulos.imagenes_relacionadas`, y la imagen **no** tiene `articulo_id`: no hay dos colecciones que sincronizar. Para saber qué artículos usan una imagen, `$lookup` sobre `imagenes_relacionadas` (que es multikey).
 
-### 3.5 Metadatos heterogéneos
+### 3.6 Metadatos heterogéneos
 
 Solo `titulo`, `contenido_texto`, `idioma`, `fecha` y `fuente` son obligatorios en `articulos`. Los demás campos de cada fuente (`autor`, `tags`, `seccion`, …) se conservan sin uniformarlos; el validador tipa los conocidos (`tags` es un arreglo de textos) y no prohíbe los nuevos.
 
@@ -425,6 +451,97 @@ Todos los validadores usan `validationLevel: "strict"` y `validationAction: "err
 }
 ```
 
+### `evaluaciones`
+
+```json
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "lote",
+      "par_id",
+      "pregunta",
+      "ground_truth",
+      "estrategia_chunking",
+      "faithfulness",
+      "answer_relevancy",
+      "context_recall",
+      "modelo_eval",
+      "modelo_juez",
+      "fecha"
+    ],
+    "properties": {
+      "lote": {
+        "bsonType": "string",
+        "minLength": 1
+      },
+      "par_id": {
+        "bsonType": "string",
+        "minLength": 1
+      },
+      "consulta_id": {
+        "bsonType": "objectId"
+      },
+      "pregunta": {
+        "bsonType": "string",
+        "minLength": 1
+      },
+      "ground_truth": {
+        "bsonType": "string",
+        "minLength": 1
+      },
+      "estrategia_chunking": {
+        "enum": [
+          "fixed-size",
+          "sentence-aware",
+          "semantic"
+        ]
+      },
+      "num_contextos": {
+        "bsonType": "int",
+        "minimum": 0
+      },
+      "faithfulness": {
+        "bsonType": [
+          "double",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 1
+      },
+      "answer_relevancy": {
+        "bsonType": [
+          "double",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 1
+      },
+      "context_recall": {
+        "bsonType": [
+          "double",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 1
+      },
+      "modelo_eval": {
+        "bsonType": "string"
+      },
+      "modelo_juez": {
+        "bsonType": "string"
+      },
+      "modelo_embeddings": {
+        "bsonType": "string"
+      },
+      "fecha": {
+        "bsonType": "date"
+      }
+    }
+  }
+}
+```
+
 ### `usuarios`
 
 ```json
@@ -537,6 +654,8 @@ Todos los validadores usan `validationLevel: "strict"` y `validationAction: "err
 | `chunks` | `chunks_documento_estrategia_idx` `{doc_id: 1, estrategia_chunking: 1, chunk_index: 1}` | Reemplazar los chunks de un artículo por estrategia y leerlos en orden. |
 | `chunks` | `chunks_estrategia_doc_idx` `{estrategia_chunking: 1, doc_id: 1}` | Contar chunks por estrategia y por artículo (estadísticas del experimento). |
 | `consultas` | `consultas_usuario_fecha_idx` `{usuario_id: 1, fecha: -1}` | Historial completo de un usuario. |
+| `evaluaciones` | `evaluaciones_lote_estrategia_idx` `{lote: 1, estrategia_chunking: 1}` | Promedios de una ejecución de RAGAS por estrategia. |
+| `evaluaciones` | `evaluaciones_consulta_idx` `{consulta_id: 1}` | Ver la evaluación de una consulta concreta. |
 | `usuarios` | `usuario_id_unique_idx` (único) | Buscar al usuario al registrar su historial. |
 | `usuarios` | `email_unique_idx` (único, parcial: solo si `email` existe) | Evitar dos cuentas con el mismo correo. |
 | `imagenes` | `imagenes_url_unique_idx` (único) | Upsert idempotente de imágenes. |
@@ -549,6 +668,7 @@ Todos los validadores usan `validationLevel: "strict"` y `validationAction: "err
 | Imágenes | `clip-ViT-B-32` | 512 | |
 | Texto → imagen | `sentence-transformers/clip-ViT-B-32-multilingual-v1` | 512 | Vectores compatibles con los de `clip-ViT-B-32`. |
 | Respuesta RAG | Google Gemini (`GEMINI_MODEL`) | — | Temperatura 0 por defecto (`GEMINI_TEMPERATURE`). |
+| Juez de RAGAS | Google Gemini (por defecto el mismo `GEMINI_MODEL`, temperatura 0) | — | Answer relevancy usa los embeddings de texto del proyecto. |
 
 ## 6. Evidencia de ejecución
 

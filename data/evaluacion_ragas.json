@@ -1,0 +1,125 @@
+{
+  "_instrucciones": "Plantilla para la evaluación con RAGAS (nota extra). La Persona C completa 'ground_truth' con la respuesta correcta según el corpus real (y, si aplica, 'filtros': idioma es/en, fecha_desde, fecha_hasta, categoria). Se necesitan al menos 20 pares con ground_truth; los pares sin ground_truth se omiten. Ajusta las preguntas para que tengan respuesta en el dataset.",
+  "pares": [
+    {
+      "id": "R01",
+      "pregunta": "¿Qué factores han reducido el costo de la energía solar fotovoltaica?",
+      "ground_truth": "",
+      "filtros": {}
+    },
+    {
+      "id": "R02",
+      "pregunta": "¿Cuáles son las principales limitaciones de la energía solar?",
+      "ground_truth": "",
+      "filtros": {}
+    },
+    {
+      "id": "R03",
+      "pregunta": "¿Qué ventajas tiene la energía eólica marina frente a la terrestre?",
+      "ground_truth": "",
+      "filtros": {}
+    },
+    {
+      "id": "R04",
+      "pregunta": "¿Qué impactos ambientales se asocian a los parques eólicos?",
+      "ground_truth": "",
+      "filtros": {}
+    },
+    {
+      "id": "R05",
+      "pregunta": "¿Cómo se almacena la energía producida por fuentes renovables intermitentes?",
+      "ground_truth": "",
+      "filtros": {}
+    },
+    {
+      "id": "R06",
+      "pregunta": "¿Qué papel cumple el hidrógeno verde en la transición energética?",
+      "ground_truth": "",
+      "filtros": {}
+    },
+    {
+      "id": "R07",
+      "pregunta": "¿Qué países lideran la capacidad instalada de energías renovables?",
+      "ground_truth": "",
+      "filtros": {}
+    },
+    {
+      "id": "R08",
+      "pregunta": "¿Qué beneficios tienen los vehículos eléctricos para reducir emisiones?",
+      "ground_truth": "",
+      "filtros": {}
+    },
+    {
+      "id": "R09",
+      "pregunta": "¿Qué obstáculos frenan la adopción de la movilidad eléctrica?",
+      "ground_truth": "",
+      "filtros": {}
+    },
+    {
+      "id": "R10",
+      "pregunta": "¿Cómo influye la infraestructura de carga en la movilidad eléctrica?",
+      "ground_truth": "",
+      "filtros": {}
+    },
+    {
+      "id": "R11",
+      "pregunta": "¿Qué características tiene un edificio de arquitectura sostenible?",
+      "ground_truth": "",
+      "filtros": {}
+    },
+    {
+      "id": "R12",
+      "pregunta": "¿Cómo ayudan los techos verdes a las ciudades?",
+      "ground_truth": "",
+      "filtros": {}
+    },
+    {
+      "id": "R13",
+      "pregunta": "¿Qué materiales de construcción se consideran sostenibles?",
+      "ground_truth": "",
+      "filtros": {}
+    },
+    {
+      "id": "R14",
+      "pregunta": "¿Qué medidas proponen las ciudades para reducir sus emisiones?",
+      "ground_truth": "",
+      "filtros": {}
+    },
+    {
+      "id": "R15",
+      "pregunta": "¿Qué efectos del cambio climático se describen en los documentos?",
+      "ground_truth": "",
+      "filtros": {}
+    },
+    {
+      "id": "R16",
+      "pregunta": "¿Qué compromisos internacionales existen para limitar el calentamiento global?",
+      "ground_truth": "",
+      "filtros": {}
+    },
+    {
+      "id": "R17",
+      "pregunta": "¿Cómo contribuye la eficiencia energética a la sostenibilidad?",
+      "ground_truth": "",
+      "filtros": {}
+    },
+    {
+      "id": "R18",
+      "pregunta": "What are the main trends in renewable energy investment?",
+      "ground_truth": "",
+      "filtros": {}
+    },
+    {
+      "id": "R19",
+      "pregunta": "How do smart grids help integrate renewable energy?",
+      "ground_truth": "",
+      "filtros": {}
+    },
+    {
+      "id": "R20",
+      "pregunta": "What role does battery recycling play in electric mobility?",
+      "ground_truth": "",
+      "filtros": {}
+    }
+  ]
+}

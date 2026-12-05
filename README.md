@@ -39,7 +39,7 @@ python backend/scripts/init_db.py
 python backend/scripts/verificar_indices.py
 ```
 
-El inicializador crea o actualiza las colecciones `articulos`, `imagenes`, `chunks`, `consultas` y `usuarios`, aplica los validadores, crea los índices convencionales (fecha/idioma, categoría, tags, chunks por documento y por estrategia, historial por usuario, email único) y el de texto (con `language_override: "idioma"`, así cada artículo se indexa en su idioma), y solicita dos índices vectoriales de Atlas: `chunks_vector_index` sobre `chunks.embedding` (384 dimensiones, similitud coseno, filtros `estrategia_chunking`, `idioma`, `fecha` y `categoria`) e `imagenes_vector_index` sobre `imagenes.embedding` (512 dimensiones, filtro `categoria`). Atlas Free permite hasta tres índices de este tipo. Si Atlas M0 no permite crearlos desde el driver, el script imprime la definición JSON para crearlos desde **Search & Vector Search** en Atlas.
+El inicializador crea o actualiza las colecciones `articulos`, `imagenes`, `chunks`, `consultas`, `evaluaciones` y `usuarios`, aplica los validadores, crea los índices convencionales (fecha/idioma, categoría, tags, chunks por documento y por estrategia, historial por usuario, email único) y el de texto (con `language_override: "idioma"`, así cada artículo se indexa en su idioma), y solicita dos índices vectoriales de Atlas: `chunks_vector_index` sobre `chunks.embedding` (384 dimensiones, similitud coseno, filtros `estrategia_chunking`, `idioma`, `fecha` y `categoria`) e `imagenes_vector_index` sobre `imagenes.embedding` (512 dimensiones, filtro `categoria`). Atlas Free permite hasta tres índices de este tipo. Si Atlas M0 no permite crearlos desde el driver, el script imprime la definición JSON para crearlos desde **Search & Vector Search** en Atlas.
 
 `verificar_indices.py` comprueba que todo exista y que los índices vectoriales estén en estado **READY** (Atlas tarda un momento en construirlos), avisa si hay chunks de un modelo anterior y guarda la salida en `resultados/verificacion_<fecha>.json` como evidencia de ejecución.
 
@@ -124,7 +124,7 @@ uvicorn app.main:app --app-dir backend --reload
 - `GET /consultas/{consulta_id}`: registro completo de una consulta a `/rag` (filtros, k, modelos, chunks recuperados con su puntaje y respuesta).
 - `GET /usuarios/{usuario_id}/consultas?limit=20`: consultas de un usuario, de la más reciente a la más antigua.
 - `POST /imagenes/buscar`: imágenes que coinciden con una descripción en texto (español o inglés), con filtro opcional por `categoria`.
-- `POST /imagenes/similares`: imágenes visualmente parecidas a una ya guardada (`imagen_id`) o a una URL `http(s)`.
+- `POST /imagenes/similares`: imágenes visualmente parecidas a una ya guardada (por `imagen_id` o por su `clave` del catálogo) o a una URL `http(s)`.
 - Cada imagen devuelta incluye los artículos que la referencian.
 - `GET /docs`: documentación interactiva de FastAPI.
 
@@ -192,6 +192,42 @@ Guarda en `resultados/`:
 
 Las consultas sin chunks que cumplan los filtros quedan marcadas como "sin evidencia".
 
+## Demostración (evidencia de las consultas)
+
+Con la API corriendo, en otra terminal:
+
+```powershell
+python backend/scripts/demostracion.py
+```
+
+Ejecuta contra la API los casos de `data/demostracion.json`, que cubren los casos de prueba obligatorios del enunciado: búsqueda semántica, filtros híbridos (inglés, tecnología, 2024), imágenes similares a una foto (imagen→imagen), imágenes a partir de una descripción (texto→imagen), RAG complejo con fuentes e imágenes, y el comparativo de chunking (la misma pregunta con cada estrategia). Guarda en `resultados/`:
+
+- `demostracion_<fecha>.json`: petición, código HTTP, tiempo y respuesta completa de cada caso.
+- `demostracion_<fecha>.md`: resumen legible (resultados, respuesta, fuentes con `chunk_id` y puntaje, imágenes), listo para el informe.
+
+Antes de la demostración final hay que adaptar los casos al dataset real (textos, `categoria` y la `clave` de una foto de arquitectura). Un caso con `CAMBIAR` en sus valores se omite.
+
+## Evaluación con RAGAS (nota extra)
+
+```powershell
+pip install -r backend/requirements-ragas.txt
+python backend/scripts/evaluar_ragas.py --pares data/evaluacion_ragas_ejemplo.json --estrategias sentence-aware
+```
+
+Para cada par pregunta / respuesta esperada (`ground_truth`) ejecuta el mismo flujo que `/rag` y mide con RAGAS:
+
+| Métrica | Qué mide |
+|---|---|
+| `faithfulness` | Si la respuesta es consistente con el contexto recuperado (no inventa). |
+| `answer_relevancy` | Si la respuesta es pertinente a la pregunta. |
+| `context_recall` | Si el contexto recuperado cubre la respuesta esperada. |
+
+El juez es Gemini (la misma `GEMINI_API_KEY`, temperatura 0) y `answer_relevancy` usa los embeddings del proyecto, así que no hace falta una cuenta de OpenAI. Cada resultado se guarda en la colección `evaluaciones` con `consulta_id` hacia la consulta evaluada, y en `resultados/ragas_<fecha>.json` y `.csv` con el promedio por estrategia.
+
+- `data/evaluacion_ragas_ejemplo.json`: 6 pares sobre los artículos de ejemplo, para probar el flujo.
+- `data/evaluacion_ragas.json`: plantilla de 20 pares para el corpus real (el enunciado pide al menos 20); falta completar `ground_truth`. Los pares sin `ground_truth` se omiten.
+- `--estrategias` elige qué estrategias evaluar (por defecto las tres) y `--workers` cuántas llamadas simultáneas hace el juez. Con la cuota gratuita de Gemini conviene evaluar una estrategia por ejecución.
+
 ## Pruebas
 
 ```powershell
@@ -199,7 +235,7 @@ pip install -r backend/requirements-dev.txt
 pytest backend/tests
 ```
 
-Las pruebas usan una base de datos y modelos simulados; no necesitan Atlas, el modelo de embeddings ni la API key de Gemini. Cubren la API (incluidas las imágenes y el registro de consultas), las estrategias de chunking, la ingesta, la comparación de estrategias, los validadores e índices, y que `docs/esquema-implementado.md` coincida con el código.
+Las pruebas usan una base de datos y modelos simulados; no necesitan Atlas, el modelo de embeddings ni la API key de Gemini. Cubren la API (incluidas las imágenes y el registro de consultas), las estrategias de chunking, la ingesta, la comparación de estrategias, la demostración, la evaluación con RAGAS, los validadores e índices, y que `docs/esquema-implementado.md` coincida con el código.
 
 ## Notas de alcance
 

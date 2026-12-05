@@ -1,0 +1,45 @@
+{
+  "_instrucciones": "Pares de prueba sobre data/articulos_ejemplo.json, para probar evaluar_ragas.py antes de tener el dataset real. No sirven como resultado final: el enunciado pide al menos 20 pares sobre el corpus real (data/evaluacion_ragas.json).",
+  "pares": [
+    {
+      "id": "E01",
+      "pregunta": "¿Para qué se usa el agua lluvia que recogen los colegios y bibliotecas?",
+      "ground_truth": "El agua lluvia se lleva a tanques subterráneos y se usa para los sanitarios y para el riego de parques.",
+      "filtros": {
+        "idioma": "es"
+      }
+    },
+    {
+      "id": "E02",
+      "pregunta": "¿Cuánto tiempo tarda en pagarse un sistema de captación de agua lluvia en un edificio grande?",
+      "ground_truth": "Entre cinco y ocho años, con el ahorro en la factura de agua.",
+      "filtros": {}
+    },
+    {
+      "id": "E03",
+      "pregunta": "¿Cómo evita MongoDB que se carguen documentos incompletos?",
+      "ground_truth": "Con validadores JSON Schema que exigen campos obligatorios y tipos de datos.",
+      "filtros": {}
+    },
+    {
+      "id": "E04",
+      "pregunta": "¿Cuándo conviene embeber datos y cuándo referenciarlos en una base documental?",
+      "ground_truth": "Se embeben los datos que se consultan juntos y crecen poco, como un historial corto; los datos grandes o compartidos, como las imágenes, se guardan en otra colección y se relacionan por identificador.",
+      "filtros": {}
+    },
+    {
+      "id": "E05",
+      "pregunta": "¿Cada cuánto se deben regar las plantas de una huerta urbana?",
+      "ground_truth": "Es mejor regar a fondo y con menos frecuencia; se riega cuando los primeros dos centímetros de tierra están secos.",
+      "filtros": {}
+    },
+    {
+      "id": "E06",
+      "pregunta": "What digital skills do public library workshops teach?",
+      "ground_truth": "How to create a secure email account, how to recognize phishing messages and how to use online government services.",
+      "filtros": {
+        "idioma": "en"
+      }
+    }
+  ]
+}

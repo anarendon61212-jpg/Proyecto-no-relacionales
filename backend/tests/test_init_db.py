@@ -64,7 +64,7 @@ def test_ensure_indexes_crea_los_indices_esperados():
     init_db.ensure_indexes(database)
     names = {
         call.kwargs["name"]
-        for collection in ("articulos", "chunks", "consultas", "usuarios", "imagenes")
+        for collection in ("articulos", "chunks", "consultas", "evaluaciones", "usuarios", "imagenes")
         for call in getattr(database, collection).create_index.call_args_list
     }
     for expected in verificar_indices.EXPECTED_INDEXES.values():
