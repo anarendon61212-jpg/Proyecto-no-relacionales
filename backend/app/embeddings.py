@@ -72,10 +72,43 @@ IMAGE_DOWNLOAD_TIMEOUT = 20  # segundos
 IMAGE_USER_AGENT = "ProyectoRAG-NoSQL/1.0 (proyecto academico; embeddings de imagenes con CLIP)"
 IMAGE_DOWNLOAD_RETRIES = 3  # reintentos ante 429/503 (límite de peticiones del servidor)
 IMAGE_RETRY_STATUS = {429, 503}
+# CLIP reduce cada imagen a 224 px: basta una miniatura. Wikimedia además restringe la
+# descarga del archivo original a clientes automáticos; 500 px es un tamaño estándar suyo.
+WIKIMEDIA_THUMB_WIDTH = 500
+_WIKIMEDIA_PREFIX = "https://upload.wikimedia.org/wikipedia/"
 
 
 class ImageLoadError(RuntimeError):
     """No se pudo descargar o abrir una imagen."""
+
+
+def user_agent() -> str:
+    """User-Agent de las descargas; IMAGE_USER_AGENT en .env permite agregar un contacto."""
+    import os
+
+    return os.getenv("IMAGE_USER_AGENT", "").strip() or IMAGE_USER_AGENT
+
+
+def download_candidates(url: str) -> list[str]:
+    """URLs a intentar, en orden: la miniatura de Wikimedia (si aplica) y luego la original.
+
+    https://upload.wikimedia.org/wikipedia/commons/a/ab/Foto.jpg?utm...
+    -> https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Foto.jpg/500px-Foto.jpg
+    La url guardada en MongoDB no cambia: sigue siendo la identidad de la imagen.
+    """
+    base = url.split("?", 1)[0].split("#", 1)[0]
+    if not base.startswith(_WIKIMEDIA_PREFIX):
+        return [url]
+    parts = base[len(_WIKIMEDIA_PREFIX):].split("/")
+    # proyecto/h/hh/Archivo.ext (no una miniatura ya hecha)
+    if len(parts) != 4 or parts[1] == "thumb":
+        return [base]
+    project, h1, h2, filename = parts
+    thumb_name = f"{WIKIMEDIA_THUMB_WIDTH}px-{filename}"
+    if filename.lower().endswith((".svg", ".tif", ".tiff")):
+        thumb_name += ".png" if filename.lower().endswith(".svg") else ".jpg"
+    thumb = f"{_WIKIMEDIA_PREFIX}{project}/thumb/{h1}/{h2}/{filename}/{thumb_name}"
+    return [thumb, base]
 
 
 def _retry_delay(response, attempt: int) -> float:
@@ -93,7 +126,7 @@ def download_image(url: str, client=None, sleep=None) -> bytes:
     import httpx
 
     sleep = sleep or time.sleep
-    headers = {"User-Agent": IMAGE_USER_AGENT}
+    headers = {"User-Agent": user_agent()}
     get = client.get if client is not None else httpx.get
     for attempt in range(IMAGE_DOWNLOAD_RETRIES + 1):
         response = get(url, headers=headers, timeout=IMAGE_DOWNLOAD_TIMEOUT, follow_redirects=True)
@@ -103,6 +136,21 @@ def download_image(url: str, client=None, sleep=None) -> bytes:
         response.raise_for_status()
         return response.content
     raise AssertionError("inalcanzable")  # el último intento retorna o lanza
+
+
+def fetch_image_bytes(url: str, client=None, sleep=None) -> bytes:
+    """Prueba la miniatura y, si el servidor la rechaza (4xx), la imagen original."""
+    import httpx
+
+    candidates = download_candidates(url)
+    for position, candidate in enumerate(candidates):
+        try:
+            return download_image(candidate, client=client, sleep=sleep)
+        except httpx.HTTPStatusError as exc:
+            is_last = position == len(candidates) - 1
+            if is_last or not 400 <= exc.response.status_code < 500:
+                raise
+    raise AssertionError("inalcanzable")
 
 
 def load_image(source: str):
@@ -115,7 +163,7 @@ def load_image(source: str):
 
     try:
         if source.startswith(("http://", "https://")):
-            image = Image.open(BytesIO(download_image(source)))
+            image = Image.open(BytesIO(fetch_image_bytes(source)))
         else:
             path = (PROJECT_ROOT / source).resolve()
             image = Image.open(path)

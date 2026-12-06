@@ -44,3 +44,43 @@ def test_403_no_se_reintenta():
     with pytest.raises(httpx.HTTPStatusError):
         embeddings.download_image("https://x/a.jpg", client=client, sleep=lambda s: None)
     assert len(requests) == 1
+
+
+ORIGINAL = (
+    "https://upload.wikimedia.org/wikipedia/commons/5/5d/Hanging_gardens_of_One_Central_Park%2C_Sydney.jpg"
+    "?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+)
+THUMB = (
+    "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Hanging_gardens_of_One_Central_Park%2C_Sydney.jpg"
+    "/500px-Hanging_gardens_of_One_Central_Park%2C_Sydney.jpg"
+)
+
+
+def test_candidatos_wikimedia_miniatura_y_original_sin_query():
+    assert embeddings.download_candidates(ORIGINAL) == [THUMB, ORIGINAL.split("?")[0]]
+
+
+def test_candidatos_otros_casos():
+    assert embeddings.download_candidates("https://ejemplo.org/a.jpg?x=1") == ["https://ejemplo.org/a.jpg?x=1"]
+    assert embeddings.download_candidates(THUMB) == [THUMB]
+    svg = "https://upload.wikimedia.org/wikipedia/commons/a/ab/Logo.svg"
+    assert embeddings.download_candidates(svg)[0].endswith("/500px-Logo.svg.png")
+
+
+def test_si_la_miniatura_falla_usa_la_original():
+    client, requests = client_with([(404, {}, b""), (200, {}, b"original")])
+    assert embeddings.fetch_image_bytes(ORIGINAL, client=client, sleep=lambda s: None) == b"original"
+    assert [str(r.url) for r in requests] == [THUMB, ORIGINAL.split("?")[0]]
+
+
+def test_usa_la_miniatura_si_responde():
+    client, requests = client_with([(200, {}, b"mini")])
+    assert embeddings.fetch_image_bytes(ORIGINAL, client=client) == b"mini"
+    assert len(requests) == 1
+
+
+def test_user_agent_configurable(monkeypatch):
+    monkeypatch.setenv("IMAGE_USER_AGENT", "Mi-UA/1.0 (contacto)")
+    client, requests = client_with([(200, {}, b"x")])
+    embeddings.download_image("https://x/a.jpg", client=client)
+    assert requests[0].headers["User-Agent"] == "Mi-UA/1.0 (contacto)"
