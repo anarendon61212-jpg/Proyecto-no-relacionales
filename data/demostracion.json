@@ -21,7 +21,7 @@
         "query": "technology",
         "modo": "hibrido",
         "idioma": "en",
-        "categoria": "tecnología",
+        "categoria": "tecnologia_verde",
         "fecha_desde": "2024-01-01T00:00:00Z",
         "fecha_hasta": "2024-12-31T23:59:59Z",
         "limit": 10
@@ -29,11 +29,11 @@
     },
     {
       "id": "D3",
-      "nombre": "Imágenes similares a una foto de arquitectura",
+      "nombre": "Imágenes similares a una foto de arquitectura (img_057: jardines colgantes de One Central Park, Sydney)",
       "tipo": "imagen-imagen",
       "endpoint": "/imagenes/similares",
       "payload": {
-        "clave": "CAMBIAR-por-la-clave-de-una-foto-de-arquitectura",
+        "clave": "img_057",
         "limit": 5
       }
     },
