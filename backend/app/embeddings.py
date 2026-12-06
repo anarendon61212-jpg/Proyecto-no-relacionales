@@ -67,9 +67,10 @@ def token_counter(model_name: str):
 # --- Imágenes (CLIP) -------------------------------------------------------------------
 
 IMAGE_DOWNLOAD_TIMEOUT = 20  # segundos
-# Wikimedia (y otros servidores) responden 403 a clientes que no se identifican: exigen un
-# User-Agent propio en lugar del genérico de la librería (python-httpx/...).
-IMAGE_USER_AGENT = "ProyectoRAG-NoSQL/1.0 (proyecto academico; embeddings de imagenes con CLIP)"
+# Wikimedia responde 403 a clientes que no se identifican con un contacto: exige un
+# User-Agent propio con una URL o correo, no el genérico de la librería (python-httpx/...).
+# Se usa la URL pública del repositorio, igual que backend/scripts/build_dataset.py.
+IMAGE_USER_AGENT = "ProyectoRAG-NoSQL/1.0 (https://github.com/anarendon61212-jpg/Proyecto-no-relacionales)"
 IMAGE_DOWNLOAD_RETRIES = 3  # reintentos ante 429/503 (límite de peticiones del servidor)
 IMAGE_RETRY_STATUS = {429, 503}
 # CLIP reduce cada imagen a 224 px: basta una miniatura. Wikimedia además restringe la
