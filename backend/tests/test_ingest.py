@@ -232,3 +232,19 @@ def test_embed_pending_images_omite_las_que_fallan():
 def test_main_exige_archivo_o_desde_mongo():
     with pytest.raises(SystemExit):
         ingest.main([])
+
+
+def test_main_solo_imagenes_no_toca_articulos_ni_chunks():
+    database = mock.MagicMock()
+    with mock.patch.object(ingest, "embed_pending_images", return_value=(2, [])) as pending:
+        assert run_main(["--solo-imagenes"], database) == 0
+    pending.assert_called_once()
+    database.articulos.find_one_and_replace.assert_not_called()
+    database.articulos.find.assert_not_called()
+    database.chunks.insert_many.assert_not_called()
+    database.chunks.delete_many.assert_not_called()
+
+
+def test_solo_imagenes_no_se_combina_con_archivo():
+    with pytest.raises(SystemExit):
+        ingest.parse_args([str(DATA_FILE), "--solo-imagenes"])

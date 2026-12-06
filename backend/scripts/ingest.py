@@ -5,6 +5,7 @@ Ejemplos (desde la raíz del repositorio):
     python backend/scripts/ingest.py data/dataset.json --estrategias sentence-aware fixed-size
     python backend/scripts/ingest.py --desde-mongo          # re-procesa los artículos ya cargados
     python backend/scripts/ingest.py data/dataset.json --solo-metadatos  # corrige metadatos sin re-embeber
+    python backend/scripts/ingest.py --solo-imagenes        # reintenta las imágenes sin embedding
 
 Formatos de entrada:
 - .json con una lista de artículos, o con un objeto {"articulos": [...], "imagenes": [...]}.
@@ -290,8 +291,15 @@ def parse_args(argv=None):
         "--reprocesar-imagenes", action="store_true",
         help="Regenera el embedding de todas las imágenes, no solo de las que no lo tienen.",
     )
+    parser.add_argument(
+        "--solo-imagenes", action="store_true",
+        help="Solo genera los embeddings de imágenes pendientes (no toca artículos ni chunks).",
+    )
     args = parser.parse_args(argv)
-    if bool(args.archivo) == args.desde_mongo:
+    if args.solo_imagenes:
+        if args.archivo or args.desde_mongo or args.sin_imagenes or args.solo_metadatos:
+            parser.error("--solo-imagenes va solo (sin archivo, --desde-mongo, --sin-imagenes ni --solo-metadatos).")
+    elif bool(args.archivo) == args.desde_mongo:
         parser.error("indica un archivo de artículos o --desde-mongo (solo uno de los dos).")
     return args
 
@@ -313,7 +321,9 @@ def main(argv=None) -> int:
     try:
         client.admin.command("ping")
         catalog_ids: dict = {}
-        if args.desde_mongo:
+        if args.solo_imagenes:
+            raw_articles = []
+        elif args.desde_mongo:
             raw_articles = list(database.articulos.find({}, {"imagenes_relacionadas": 0}))
         else:
             raw_articles, raw_images = load_dataset(args.archivo)
@@ -329,7 +339,9 @@ def main(argv=None) -> int:
                 print(f"Imágenes del catálogo guardadas: {len(raw_images)}")
         if args.limite is not None:
             raw_articles = raw_articles[: args.limite]
-        if args.solo_metadatos:
+        if args.solo_imagenes:
+            pass
+        elif args.solo_metadatos:
             print(f"Artículos a procesar: {len(raw_articles)} | solo metadatos (sin re-generar chunks)")
         else:
             print(f"Artículos a procesar: {len(raw_articles)} | estrategias: {', '.join(args.estrategias)}")
@@ -380,6 +392,8 @@ def main(argv=None) -> int:
             print(f"Imágenes con embedding nuevo: {done}")
             for message in failed:
                 print(f"  OMITIDA: {message}")
+            if failed:
+                print(f"Imágenes sin embedding: {len(failed)}. Reintenta solo esas con --solo-imagenes.")
     except EmbeddingError as exc:
         print(f"Error con el modelo de embeddings: {exc}")
         return 1

@@ -67,10 +67,42 @@ def token_counter(model_name: str):
 # --- Imágenes (CLIP) -------------------------------------------------------------------
 
 IMAGE_DOWNLOAD_TIMEOUT = 20  # segundos
+# Wikimedia (y otros servidores) responden 403 a clientes que no se identifican: exigen un
+# User-Agent propio en lugar del genérico de la librería (python-httpx/...).
+IMAGE_USER_AGENT = "ProyectoRAG-NoSQL/1.0 (proyecto academico; embeddings de imagenes con CLIP)"
+IMAGE_DOWNLOAD_RETRIES = 3  # reintentos ante 429/503 (límite de peticiones del servidor)
+IMAGE_RETRY_STATUS = {429, 503}
 
 
 class ImageLoadError(RuntimeError):
     """No se pudo descargar o abrir una imagen."""
+
+
+def _retry_delay(response, attempt: int) -> float:
+    """Segundos de espera: los que pide Retry-After, o 2, 4, 8... con un máximo de 30."""
+    try:
+        return min(float(response.headers.get("Retry-After", "")), 30.0)
+    except ValueError:
+        return min(2.0 ** (attempt + 1), 30.0)
+
+
+def download_image(url: str, client=None, sleep=None) -> bytes:
+    """Descarga una imagen con User-Agent propio, reintentando si el servidor pide esperar."""
+    import time
+
+    import httpx
+
+    sleep = sleep or time.sleep
+    headers = {"User-Agent": IMAGE_USER_AGENT}
+    get = client.get if client is not None else httpx.get
+    for attempt in range(IMAGE_DOWNLOAD_RETRIES + 1):
+        response = get(url, headers=headers, timeout=IMAGE_DOWNLOAD_TIMEOUT, follow_redirects=True)
+        if response.status_code in IMAGE_RETRY_STATUS and attempt < IMAGE_DOWNLOAD_RETRIES:
+            sleep(_retry_delay(response, attempt))
+            continue
+        response.raise_for_status()
+        return response.content
+    raise AssertionError("inalcanzable")  # el último intento retorna o lanza
 
 
 def load_image(source: str):
@@ -83,11 +115,7 @@ def load_image(source: str):
 
     try:
         if source.startswith(("http://", "https://")):
-            import httpx
-
-            response = httpx.get(source, timeout=IMAGE_DOWNLOAD_TIMEOUT, follow_redirects=True)
-            response.raise_for_status()
-            image = Image.open(BytesIO(response.content))
+            image = Image.open(BytesIO(download_image(source)))
         else:
             path = (PROJECT_ROOT / source).resolve()
             image = Image.open(path)
