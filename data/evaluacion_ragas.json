@@ -1,125 +1,149 @@
 {
-  "_instrucciones": "Plantilla para la evaluación con RAGAS (nota extra). La Persona C completa 'ground_truth' con la respuesta correcta según el corpus real (y, si aplica, 'filtros': idioma es/en, fecha_desde, fecha_hasta, categoria). Se necesitan al menos 20 pares con ground_truth; los pares sin ground_truth se omiten. Ajusta las preguntas para que tengan respuesta en el dataset.",
+  "_instrucciones": "Pares para la evaluación con RAGAS (nota extra) sobre data/dataset.json. C01–C10 son las consultas experimentales de la Persona C, con su 'respuesta_esperada' como ground_truth. R01–R10 son preguntas puntuales cuyo ground_truth se redactó a partir del texto del artículo indicado en 'articulo_fuente'. Los pares sin ground_truth se omiten.",
   "pares": [
     {
+      "id": "C01",
+      "pregunta": "¿Qué documentos hablan de sostenibilidad ambiental?",
+      "ground_truth": "El corpus aborda la sostenibilidad ambiental desde la economía circular (reutilización de recursos y reducción de residuos), la movilidad sostenible, el desarrollo urbano resiliente basado en ecodiseño y arquitectura bioclimática, y la sostenibilidad ambiental del reciclaje y reutilización de baterías de iones de litio.",
+      "filtros": {},
+      "origen": "data/consultas_experimentales.json"
+    },
+    {
+      "id": "C02",
+      "pregunta": "¿Qué artículos en inglés sobre tecnología se publicaron en 2024?",
+      "ground_truth": "Los artículos en inglés publicados en 2024 cubren avances en almacenamiento híbrido de baterías e hidrógeno verde para la red eléctrica, mejoras en baterías de vehículos eléctricos, eficiencia de células solares de perovskita, turbinas eólicas marinas flotantes integradas con inteligencia artificial y técnicas innovadoras de arquitectura verde.",
+      "filtros": {
+        "idioma": "en",
+        "fecha_desde": "2024-01-01",
+        "fecha_hasta": "2024-12-31"
+      },
+      "origen": "data/consultas_experimentales.json"
+    },
+    {
+      "id": "C03",
+      "pregunta": "¿Cuáles son las principales tendencias de energía renovable descritas en los documentos?",
+      "ground_truth": "Las principales tendencias descritas incluyen la expansión de energías renovables (solar, eólica y geotérmica), la hibridación de fuentes renovables para optimizar costos y producción, la producción de hidrógeno verde mediante electrólisis con energía limpia y el despliegue de energía eólica marina.",
+      "filtros": {},
+      "origen": "data/consultas_experimentales.json"
+    },
+    {
+      "id": "C04",
+      "pregunta": "¿Qué ventajas y límites de la energía solar aparecen en las fuentes?",
+      "ground_truth": "Entre las ventajas se destacan ser una fuente renovable abundante, de bajas emisiones operativas y con creciente eficiencia en tecnologías como la fotovoltaica y las células de perovskita. Como límites aparecen la intermitencia dependiente de la radiación solar, la necesidad de almacenamiento y los retos de estabilidad a largo plazo en nuevas células como las de perovskita.",
+      "filtros": {},
+      "origen": "data/consultas_experimentales.json"
+    },
+    {
+      "id": "C05",
+      "pregunta": "¿Cómo comparan los artículos energía solar y eólica?",
+      "ground_truth": "Ambas se presentan como pilares renovables clave de la transición energética para desplazar combustibles fósiles; la energía solar aprovecha la radiación mediante sistemas fotovoltaicos o termosolares, mientras que la eólica convierte la energía cinética del viento mediante aerogeneradores terrestres y marinos (offshore), compartiendo retos de variabilidad e integración a la red.",
+      "filtros": {},
+      "origen": "data/consultas_experimentales.json"
+    },
+    {
+      "id": "C06",
+      "pregunta": "¿Qué tecnologías se mencionan para mejorar la eficiencia energética?",
+      "ground_truth": "Se mencionan las redes eléctricas inteligentes (smart grids) para gestionar oferta y demanda, los sistemas de almacenamiento de energía en baterías e hidrógeno, el diseño solar pasivo y las estrategias de optimización energética en edificios verdes, además de medidas sectoriales de eficiencia energética evaluadas en informes nacionales.",
+      "filtros": {},
+      "origen": "data/consultas_experimentales.json"
+    },
+    {
+      "id": "C07",
+      "pregunta": "¿Qué relación describen las fuentes entre movilidad eléctrica y sostenibilidad?",
+      "ground_truth": "Los vehículos eléctricos contribuyen a la movilidad sostenible al reducir emisiones directas en el transporte, especialmente cuando se cargan con electricidad renovable; sin embargo, su sostenibilidad integral depende de abordar los desafíos en toda la cadena de valor de las baterías de iones de litio y de implementar métodos efectivos de reutilización y reciclaje.",
+      "filtros": {},
+      "origen": "data/consultas_experimentales.json"
+    },
+    {
+      "id": "C08",
+      "pregunta": "¿Qué soluciones aparecen para reducir emisiones en ciudades?",
+      "ground_truth": "Las soluciones urbanas incluyen sistemas de transporte público inteligente y sostenible (como el caso de Seúl), programas piloto de ciudades bajas en carbono, estrategias de neutralidad de carbono y remoción de CO2 (como en Estocolmo y captura directa de aire), y soluciones de infraestructura verde como los techos verdes.",
+      "filtros": {},
+      "origen": "data/consultas_experimentales.json"
+    },
+    {
+      "id": "C09",
+      "pregunta": "¿Qué ejemplos de arquitectura sostenible se describen o ilustran?",
+      "ground_truth": "Se describen enfoques como la arquitectura bioclimática, los edificios de energía cero (zero-energy buildings), el estándar Passive House, los techos verdes y casos concretos como modelos de gestión bioclimática en Colombia y la gestión energética sustentable de un edificio universitario en El Salvador.",
+      "filtros": {},
+      "origen": "data/consultas_experimentales.json"
+    },
+    {
+      "id": "C10",
+      "pregunta": "¿Qué políticas o iniciativas climáticas se mencionan y qué objetivo tienen?",
+      "ground_truth": "Se mencionan el Acuerdo de París (orientado a limitar el calentamiento global y reducir emisiones de gases de efecto invernadero), políticas públicas e iniciativas internacionales de descarbonización y transición energética en Argentina, cuotas de renovables e incentivos al hidrógeno en Chile, y programas de financiamiento de políticas climáticas y crecimiento verde en Vietnam.",
+      "filtros": {},
+      "origen": "data/consultas_experimentales.json"
+    },
+    {
       "id": "R01",
-      "pregunta": "¿Qué factores han reducido el costo de la energía solar fotovoltaica?",
-      "ground_truth": "",
-      "filtros": {}
+      "pregunta": "¿Qué beneficios aportan los techos verdes a los edificios y a las ciudades?",
+      "ground_truth": "Los techos verdes absorben el agua de lluvia, aíslan el edificio, crean hábitat para la vida silvestre, reducen el estrés de las personas al ofrecer un paisaje más agradable, disminuyen la temperatura ambiental y mitigan el efecto de isla de calor; además, las plantas filtran el agua y tratan el aire en los paisajes urbanos.",
+      "filtros": {},
+      "articulo_fuente": "Techo verde"
     },
     {
       "id": "R02",
-      "pregunta": "¿Cuáles son las principales limitaciones de la energía solar?",
-      "ground_truth": "",
-      "filtros": {}
+      "pregunta": "¿Qué es el hidrógeno verde y cómo se produce?",
+      "ground_truth": "El hidrógeno verde o renovable es el hidrógeno producido con energías renovables bajas en emisiones, como la solar y la eólica, a diferencia del hidrógeno gris, que se obtiene por reformado de gas natural. Se produce principalmente por electrólisis del agua con electricidad baja en carbono, y también por reformado de biometano, gasificación de biomasa, piro-reformado de glicerina renovable o electrólisis de solución salina; puede ayudar a descarbonizar el sector energético.",
+      "filtros": {},
+      "articulo_fuente": "Hidrógeno verde"
     },
     {
       "id": "R03",
-      "pregunta": "¿Qué ventajas tiene la energía eólica marina frente a la terrestre?",
-      "ground_truth": "",
-      "filtros": {}
+      "pregunta": "¿Cuál es el objetivo de temperatura del Acuerdo de París?",
+      "ground_truth": "El Acuerdo de París busca mantener el aumento de la temperatura global promedio por debajo de 2 °C sobre los niveles preindustriales y hacer esfuerzos para limitarlo a 1,5 °C, mediante la reducción de las emisiones de gases de efecto invernadero lo antes posible.",
+      "filtros": {},
+      "articulo_fuente": "Acuerdo de París"
     },
     {
       "id": "R04",
-      "pregunta": "¿Qué impactos ambientales se asocian a los parques eólicos?",
-      "ground_truth": "",
-      "filtros": {}
+      "pregunta": "¿En qué se diferencia la energía eólica marina de la terrestre en costos y vida útil?",
+      "ground_truth": "En la eólica marina los aerogeneradores se ubican mar adentro; su costo de instalación es muy superior al de la terrestre, pero su vida útil es mayor, y la reducción de los costos de cimentaciones y anclajes está igualando el precio por megavatio con otras energías renovables.",
+      "filtros": {},
+      "articulo_fuente": "Energía eólica marina"
     },
     {
       "id": "R05",
-      "pregunta": "¿Cómo se almacena la energía producida por fuentes renovables intermitentes?",
-      "ground_truth": "",
-      "filtros": {}
+      "pregunta": "¿Qué es una red eléctrica inteligente y cuál es su objetivo?",
+      "ground_truth": "Una red eléctrica inteligente integra la ingeniería eléctrica, el almacenamiento energético y las tecnologías de la información y la comunicación en la generación, transmisión, distribución, almacenamiento y comercialización de electricidad, con el objetivo de hacer un uso eficiente y racional de la energía y equilibrar mejor la oferta y la demanda entre productores y consumidores.",
+      "filtros": {},
+      "articulo_fuente": "Red eléctrica inteligente"
     },
     {
       "id": "R06",
-      "pregunta": "¿Qué papel cumple el hidrógeno verde en la transición energética?",
-      "ground_truth": "",
-      "filtros": {}
+      "pregunta": "What is vehicle-to-grid (V2G)?",
+      "ground_truth": "Vehicle-to-grid (V2G) is a system in which a battery electric vehicle can also discharge its battery, acting bidirectionally to supply electricity back to the grid or to local loads such as devices, other vehicles or a house; full V2G requires more advanced equipment, processes and permissions than simple vehicle-to-load setups.",
+      "filtros": {},
+      "articulo_fuente": "Vehicle-to-grid"
     },
     {
       "id": "R07",
-      "pregunta": "¿Qué países lideran la capacidad instalada de energías renovables?",
-      "ground_truth": "",
-      "filtros": {}
+      "pregunta": "What is the Passive House standard?",
+      "ground_truth": "Passive House (Passivhaus) is a voluntary building performance standard designed for high energy efficiency and thermal comfort while substantially reducing a building's carbon footprint; certified buildings are ultra-low energy and need very little energy for space heating or cooling.",
+      "filtros": {},
+      "articulo_fuente": "Passive house"
     },
     {
       "id": "R08",
-      "pregunta": "¿Qué beneficios tienen los vehículos eléctricos para reducir emisiones?",
-      "ground_truth": "",
-      "filtros": {}
+      "pregunta": "What benefits can agrivoltaics offer?",
+      "ground_truth": "Agrivoltaics uses the same land for solar energy and agriculture. Solar panels can lower crop temperatures, shelter livestock and help plants retain moisture; electricity production diversifies farmers' income and improves land-use efficiency, and in arid regions it has helped stabilize soils, reduce dust storms and curb desertification.",
+      "filtros": {},
+      "articulo_fuente": "Agrivoltaics"
     },
     {
       "id": "R09",
-      "pregunta": "¿Qué obstáculos frenan la adopción de la movilidad eléctrica?",
-      "ground_truth": "",
-      "filtros": {}
+      "pregunta": "How does direct air capture work and why is it not widely used yet?",
+      "ground_truth": "Direct air capture extracts carbon dioxide directly from ambient air using chemical media such as alkaline solvents or sorbents, which are then heated to release a concentrated CO2 stream for storage or use while regenerating the media. It is not widely used because its cost exceeded 1000 US dollars per tonne of CO2 in 2025, many times the carbon price.",
+      "filtros": {},
+      "articulo_fuente": "Direct air capture"
     },
     {
       "id": "R10",
-      "pregunta": "¿Cómo influye la infraestructura de carga en la movilidad eléctrica?",
-      "ground_truth": "",
-      "filtros": {}
-    },
-    {
-      "id": "R11",
-      "pregunta": "¿Qué características tiene un edificio de arquitectura sostenible?",
-      "ground_truth": "",
-      "filtros": {}
-    },
-    {
-      "id": "R12",
-      "pregunta": "¿Cómo ayudan los techos verdes a las ciudades?",
-      "ground_truth": "",
-      "filtros": {}
-    },
-    {
-      "id": "R13",
-      "pregunta": "¿Qué materiales de construcción se consideran sostenibles?",
-      "ground_truth": "",
-      "filtros": {}
-    },
-    {
-      "id": "R14",
-      "pregunta": "¿Qué medidas proponen las ciudades para reducir sus emisiones?",
-      "ground_truth": "",
-      "filtros": {}
-    },
-    {
-      "id": "R15",
-      "pregunta": "¿Qué efectos del cambio climático se describen en los documentos?",
-      "ground_truth": "",
-      "filtros": {}
-    },
-    {
-      "id": "R16",
-      "pregunta": "¿Qué compromisos internacionales existen para limitar el calentamiento global?",
-      "ground_truth": "",
-      "filtros": {}
-    },
-    {
-      "id": "R17",
-      "pregunta": "¿Cómo contribuye la eficiencia energética a la sostenibilidad?",
-      "ground_truth": "",
-      "filtros": {}
-    },
-    {
-      "id": "R18",
-      "pregunta": "What are the main trends in renewable energy investment?",
-      "ground_truth": "",
-      "filtros": {}
-    },
-    {
-      "id": "R19",
-      "pregunta": "How do smart grids help integrate renewable energy?",
-      "ground_truth": "",
-      "filtros": {}
-    },
-    {
-      "id": "R20",
-      "pregunta": "What role does battery recycling play in electric mobility?",
-      "ground_truth": "",
-      "filtros": {}
+      "pregunta": "Why do batteries play a key role in limiting global warming?",
+      "ground_truth": "Batteries are needed in both transportation and power: electrifying transport depends on them, and stationary batteries provide energy services and act as backup when renewable resources are intermittent, which is why their reuse and recycling matter for sustainability.",
+      "filtros": {},
+      "articulo_fuente": "Reuse and Recycling : Environmental Sustainability of Lithium-Ion Battery Energy Storage Systems"
     }
   ]
 }

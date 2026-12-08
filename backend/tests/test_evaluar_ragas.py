@@ -18,7 +18,7 @@ DATA = Path(__file__).resolve().parents[2] / "data"
 
 def test_plantillas_de_pares():
     pares, omitidos = ev.load_pairs(DATA / "evaluacion_ragas.json")
-    assert pares == [] and len(omitidos) == 20  # C completa los ground_truth
+    assert len(pares) == 20 and omitidos == []  # 10 consultas de C + 10 preguntas puntuales
     pares, omitidos = ev.load_pairs(DATA / "evaluacion_ragas_ejemplo.json")
     assert len(pares) == 6 and omitidos == []
 

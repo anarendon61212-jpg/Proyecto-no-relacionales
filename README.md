@@ -225,7 +225,7 @@ Para cada par pregunta / respuesta esperada (`ground_truth`) ejecuta el mismo fl
 El juez es Gemini (la misma `GEMINI_API_KEY`, temperatura 0) y `answer_relevancy` usa los embeddings del proyecto, así que no hace falta una cuenta de OpenAI. Cada resultado se guarda en la colección `evaluaciones` con `consulta_id` hacia la consulta evaluada, y en `resultados/ragas_<fecha>.json` y `.csv` con el promedio por estrategia.
 
 - `data/evaluacion_ragas_ejemplo.json`: 6 pares sobre los artículos de ejemplo, para probar el flujo.
-- `data/evaluacion_ragas.json`: plantilla de 20 pares para el corpus real (el enunciado pide al menos 20); falta completar `ground_truth`. Los pares sin `ground_truth` se omiten.
+- `data/evaluacion_ragas.json`: 20 pares sobre el corpus real (el enunciado pide al menos 20): las 10 consultas experimentales de la Persona C con su respuesta esperada (C01–C10) y 10 preguntas puntuales con la respuesta tomada del artículo indicado en `articulo_fuente` (R01–R10). Los pares sin `ground_truth` se omiten.
 - `--estrategias` elige qué estrategias evaluar (por defecto las tres) y `--workers` cuántas llamadas simultáneas hace el juez. Con la cuota gratuita de Gemini conviene evaluar una estrategia por ejecución.
 
 ## Pruebas
