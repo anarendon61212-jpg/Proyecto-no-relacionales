@@ -25,7 +25,9 @@ import argparse
 import csv
 import json
 import math
+import re
 import sys
+import time as time_module
 from datetime import datetime, time, timezone
 from pathlib import Path
 
@@ -44,6 +46,11 @@ DEFAULT_PAIRS = PROJECT_ROOT / "data" / "evaluacion_ragas.json"
 DEFAULT_OUTPUT = PROJECT_ROOT / "resultados"
 METRICAS = ("faithfulness", "answer_relevancy", "context_recall")
 MINIMO_PARES = 20  # mínimo que pide el enunciado
+# Capa gratuita de Gemini: pocas solicitudes por minuto. Se espera entre respuestas y, si Gemini
+# responde 429 por minuto, se reintenta tras el tiempo que indica. El límite diario no se reintenta.
+PAUSA_POR_DEFECTO = 4.5  # segundos entre respuestas (~13 por minuto)
+REINTENTOS_429 = 6
+_RETRY_IN = re.compile(r"retry in (?:(\d+)h)?(?:(\d+)m)?([\d.]+)s", re.IGNORECASE)
 
 
 class RagasError(RuntimeError):
@@ -87,13 +94,51 @@ def build_query(pair: dict, estrategia: str, k: int) -> RagQuery:
     )
 
 
-def generate_samples(database, settings, pairs, estrategia: str, k: int) -> list[dict]:
+def retry_delay(message: str, default: float = 30.0) -> float:
+    """Segundos que Gemini pide esperar ("Please retry in 18.6s" / "2h17m3s"), con margen."""
+    match = _RETRY_IN.search(message)
+    if not match:
+        return default
+    hours, minutes, seconds = match.groups()
+    return int(hours or 0) * 3600 + int(minutes or 0) * 60 + float(seconds) + 2
+
+
+def with_rate_limit_retry(generate, sleep=time_module.sleep, retries: int = REINTENTOS_429):
+    """Envuelve generate_answer: ante un 429 por minuto espera y reintenta; por día, se detiene."""
+
+    def wrapped(*args, **kwargs):
+        for attempt in range(retries + 1):
+            try:
+                return generate(*args, **kwargs)
+            except LLMError as exc:
+                message = str(exc)
+                if "(429)" not in message or attempt == retries:
+                    raise
+                if "per day" in message.lower():
+                    raise LLMError(
+                        "Se agotó la cuota DIARIA de Gemini para este modelo. Usa otro modelo "
+                        f"(GEMINI_MODEL) o espera a que se reinicie. Detalle: {message}"
+                    ) from exc
+                delay = retry_delay(message)
+                print(f"    Gemini pidió esperar (límite por minuto): reintento en {delay:.0f} s")
+                sleep(delay)
+        raise AssertionError("inalcanzable")
+
+    return wrapped
+
+
+def generate_samples(
+    database, settings, pairs, estrategia: str, k: int, pausa: float = 0.0, sleep=time_module.sleep
+) -> list[dict]:
     """Ejecuta el flujo RAG para cada par. Devuelve una muestra por par (con o sin contexto)."""
     samples = []
-    for pair in pairs:
+    generate = with_rate_limit_retry(generate_answer, sleep=sleep)
+    for position, pair in enumerate(pairs):
+        if position and pausa:
+            sleep(pausa)
         query = build_query(pair, estrategia, k)
         vector = embed_query(query.question, settings["embedding_model"])
-        result = answer_question(database, settings, query, vector, generate=generate_answer)
+        result = answer_question(database, settings, query, vector, generate=generate)
         samples.append({
             "par_id": pair["id"],
             "consulta_id": result.consulta_id,
@@ -143,7 +188,8 @@ def run_ragas(samples: list[dict], settings: dict, judge_model: str, max_workers
             metrics=[faithfulness, answer_relevancy, context_recall],
             llm=LangchainLLMWrapper(judge),
             embeddings=LangchainEmbeddingsWrapper(ProjectEmbeddings()),
-            run_config=RunConfig(max_workers=max_workers, timeout=180),
+            # Reintentos amplios: con la cuota gratuita el juez recibe 429 por minuto con frecuencia.
+            run_config=RunConfig(max_workers=max_workers, timeout=180, max_retries=15, max_wait=90),
             show_progress=True,
         )
     except Exception as exc:  # Errores de red o de cuota del juez.
@@ -226,7 +272,11 @@ def parse_args(argv=None):
     parser.add_argument("--estrategias", nargs="+", choices=ESTRATEGIAS, default=list(ESTRATEGIAS))
     parser.add_argument("--k", type=int, default=5, help="Chunks recuperados por pregunta (igual para todas).")
     parser.add_argument("--modelo-juez", default=None, help="Modelo de Gemini que actúa como juez (por defecto GEMINI_MODEL).")
-    parser.add_argument("--workers", type=int, default=2, help="Llamadas simultáneas al juez (bajo por la cuota gratuita).")
+    parser.add_argument("--workers", type=int, default=1, help="Llamadas simultáneas al juez (bajo por la cuota gratuita).")
+    parser.add_argument(
+        "--pausa", type=float, default=PAUSA_POR_DEFECTO,
+        help="Segundos entre respuestas generadas, para no pasar el límite por minuto de Gemini.",
+    )
     parser.add_argument("--salida", type=Path, default=DEFAULT_OUTPUT, help="Carpeta de resultados.")
     return parser.parse_args(argv)
 
@@ -256,7 +306,7 @@ def main(argv=None) -> int:
         client.admin.command("ping")
         for estrategia in args.estrategias:
             print(f"Estrategia {estrategia}: generando respuestas...")
-            samples = generate_samples(database, settings, pairs, estrategia, args.k)
+            samples = generate_samples(database, settings, pairs, estrategia, args.k, pausa=args.pausa)
             sin_contexto = [s["par_id"] for s in samples if not s["retrieved_contexts"]]
             if sin_contexto:
                 print(f"  Sin chunks que cumplan los filtros (se omiten): {', '.join(sin_contexto)}")

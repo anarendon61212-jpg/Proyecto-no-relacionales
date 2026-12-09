@@ -227,6 +227,7 @@ El juez es Gemini (la misma `GEMINI_API_KEY`, temperatura 0) y `answer_relevancy
 - `data/evaluacion_ragas_ejemplo.json`: 6 pares sobre los artículos de ejemplo, para probar el flujo.
 - `data/evaluacion_ragas.json`: 20 pares sobre el corpus real (el enunciado pide al menos 20): las 10 consultas experimentales de la Persona C con su respuesta esperada (C01–C10) y 10 preguntas puntuales con la respuesta tomada del artículo indicado en `articulo_fuente` (R01–R10). Los pares sin `ground_truth` se omiten.
 - `--estrategias` elige qué estrategias evaluar (por defecto las tres) y `--workers` cuántas llamadas simultáneas hace el juez. Con la cuota gratuita de Gemini conviene evaluar una estrategia por ejecución.
+- Con la capa gratuita de Gemini el script espera `--pausa` segundos entre respuestas (4.5 por defecto) y, si Gemini responde 429 por límite por minuto, espera lo que indica y reintenta. Si se agota la cuota diaria se detiene: usa un modelo con más cuota, por ejemplo `$env:GEMINI_MODEL="gemini-3.5-flash-lite"` en PowerShell solo para esa ejecución.
 
 ## Pruebas
 

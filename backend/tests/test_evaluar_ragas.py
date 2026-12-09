@@ -83,7 +83,10 @@ def test_main_evalua_guarda_en_mongo_y_en_resultados(tmp_path):
          mock.patch.object(ev, "embed_query", return_value=[0.1] * 384), \
          mock.patch.object(ev, "generate_answer", return_value="Uno [1]."), \
          mock.patch.object(ev, "run_ragas", return_value=ragas_scores) as run:
-        code = ev.main(["--pares", str(pares), "--estrategias", "sentence-aware", "--salida", str(tmp_path / "out")])
+        code = ev.main([
+            "--pares", str(pares), "--estrategias", "sentence-aware", "--salida", str(tmp_path / "out"),
+            "--pausa", "0",
+        ])
 
     assert code == 0
     sample = run.call_args.args[0]
@@ -117,3 +120,44 @@ def test_error_de_ragas_se_reporta(tmp_path):
          mock.patch.object(ev, "run_ragas", side_effect=ev.RagasError("cuota agotada")):
         assert ev.main(["--pares", str(pares), "--estrategias", "semantic", "--salida", str(tmp_path)]) == 1
     database.evaluaciones.insert_many.assert_not_called()
+
+
+MINUTO = (
+    "Gemini devolvió un error (429): You exceeded your current quota. * Quota exceeded for metric: "
+    "generate_content_free_tier_requests, limit: 15, description: Generate content requests per minute "
+    "limit exceeded on Free Tier. Please retry in 18.654223736s."
+)
+DIA = (
+    "Gemini devolvió un error (429): Generate content requests per day limit exceeded on Free Tier. "
+    "Please retry in 2h17m17.039363127s."
+)
+
+
+def test_retry_delay_lee_el_tiempo_que_pide_gemini():
+    assert round(ev.retry_delay(MINUTO), 1) == 20.7
+    assert ev.retry_delay(DIA) == 2 * 3600 + 17 * 60 + 17.039363127 + 2
+    assert ev.retry_delay("sin tiempo") == 30.0
+
+
+def test_reintenta_el_429_por_minuto():
+    esperas = []
+    llamadas = mock.Mock(side_effect=[ev.LLMError(MINUTO), "Respuesta"])
+    generate = ev.with_rate_limit_retry(llamadas, sleep=esperas.append)
+    assert generate("p", [], "k", "m", temperature=0.0) == "Respuesta"
+    assert llamadas.call_count == 2 and len(esperas) == 1
+
+
+def test_no_reintenta_la_cuota_diaria_ni_otros_errores():
+    generate = ev.with_rate_limit_retry(mock.Mock(side_effect=ev.LLMError(DIA)), sleep=lambda s: None)
+    try:
+        generate()
+    except ev.LLMError as exc:
+        assert "DIARIA" in str(exc)
+    else:
+        raise AssertionError("debía fallar")
+    otro = mock.Mock(side_effect=ev.LLMError("Gemini devolvió un error (503): high demand"))
+    generate = ev.with_rate_limit_retry(otro, sleep=lambda s: None)
+    try:
+        generate()
+    except ev.LLMError:
+        assert otro.call_count == 1
