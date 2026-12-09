@@ -1,0 +1,848 @@
+{
+  "fecha": "2026-12-06T02:28:59+00:00",
+  "api": "http://127.0.0.1:8000",
+  "archivo_casos": "data\\demostracion.json",
+  "casos": [
+    {
+      "id": "D1",
+      "nombre": "Búsqueda semántica",
+      "tipo": "texto-texto",
+      "endpoint": "/search",
+      "ejecuciones": [
+        {
+          "etiqueta": "D1",
+          "variante": null,
+          "payload": {
+            "query": "¿Qué documentos hablan sobre sostenibilidad ambiental?",
+            "modo": "vector",
+            "limit": 5
+          },
+          "status": 200,
+          "tiempo_ms": 15793,
+          "respuesta": {
+            "query": "¿Qué documentos hablan sobre sostenibilidad ambiental?",
+            "modo": "vector",
+            "count": 5,
+            "results": [
+              {
+                "_id": "6b14bb34a5c9628a22c2e016",
+                "titulo": "Gestión energética y sustentabilidad bioclimática del edificio administrativo de la Facultad de Ingeniería y Arquitectura de la Universidad de El Salvador",
+                "idioma": "es",
+                "fuente": "OpenAlex (Acceso Abierto)",
+                "categoria": "arquitectura_sostenible",
+                "url": "https://doi.org/10.5377/revminerva.v5i2.15803",
+                "fecha": "2023-03-04T00:00:00",
+                "imagenes_relacionadas": [
+                  "6b14bac3a5c9628a22c2dfd0",
+                  "6b14bac3a5c9628a22c2dfd1"
+                ],
+                "score": 0.8857519626617432,
+                "fragmento": {
+                  "chunk_index": 0,
+                  "estrategia_chunking": "sentence-aware",
+                  "texto": "El presente documento es un resumen de la sustentabilidad bioclimática en el edificio administrativo de la Facultad de Ingeniería y Arquitectura junto con la aplicación de la norma ISO50001. La cual sugiere la utilización de recursos naturales de manera sostenible junto con sistemas de construcción adecuados para conseguir el mínimo impacto ambiental tanto en la naturaleza y en las personas. También, preservando el medio ambiente para futuras generaciones y siendo capaz de autorregularse térmicamente sin necesidad de aparatos tecnológicos."
+                }
+              },
+              {
+                "_id": "6b14bb38a5c9628a22c2e019",
+                "titulo": "Apuntes de arquitectura bioclimática",
+                "idioma": "es",
+                "fuente": "OpenAlex (Acceso Abierto)",
+                "categoria": "arquitectura_sostenible",
+                "url": "https://doi.org/10.24275/uama.1242.9688",
+                "fecha": "2022-01-01T00:00:00",
+                "imagenes_relacionadas": [
+                  "6b14bac3a5c9628a22c2dfd3"
+                ],
+                "score": 0.8430819511413574,
+                "fragmento": {
+                  "chunk_index": 3,
+                  "estrategia_chunking": "semantic",
+                  "texto": "Es un documento que trata de introducir al alumnado y personas interesadas en este importante campo de la arquitectura bioclimática y sustentable."
+                }
+              },
+              {
+                "_id": "6b14bb64a5c9628a22c2e035",
+                "titulo": "GREEN ARCHITECTURE AND ENERGY EFFICIENCY: A REVIEW OF INNOVATIVE DESIGN AND CONSTRUCTION TECHNIQUES",
+                "idioma": "en",
+                "fuente": "OpenAlex (Acceso Abierto)",
+                "categoria": "arquitectura_sostenible",
+                "url": "https://doi.org/10.51594/estj.v5i1.743",
+                "fecha": "2024-01-24T00:00:00",
+                "imagenes_relacionadas": [
+                  "6b14bac4a5c9628a22c2dfd6",
+                  "6b14bac4a5c9628a22c2dfd8"
+                ],
+                "score": 0.818468451499939,
+                "fragmento": {
+                  "chunk_index": 3,
+                  "estrategia_chunking": "fixed-size",
+                  "texto": "energy self-sufficiency but also contributes to the overall reduction of greenhouse gas emissions. In conclusion, this paper encapsulates a comprehensive exploration of the symbiotic relationship between green architecture and energy efficiency. By examining cutting-edge design and construction techniques, the study seeks to provide insights that can inform and inspire future practices in the construction industry, fostering a sustainable approach that addresses both environmental concerns and the growing demand for energy-efficient infrastructure. Keywords: Energy, Green Architecture, Construction Technique, Innovative"
+                }
+              },
+              {
+                "_id": "6b14bb7ca5c9628a22c2e048",
+                "titulo": "Arquitectura sustentable",
+                "idioma": "es",
+                "fuente": "Wikipedia (ES)",
+                "categoria": "arquitectura_sostenible",
+                "url": "https://es.wikipedia.org/wiki/Arquitectura_sustentable",
+                "fecha": "2026-10-13T00:00:00",
+                "imagenes_relacionadas": [
+                  "6b14bac4a5c9628a22c2dfda"
+                ],
+                "score": 0.807297945022583,
+                "fragmento": {
+                  "chunk_index": 0,
+                  "estrategia_chunking": "fixed-size",
+                  "texto": "La arquitectura sustentable, también conocida como arquitectura verde, eco-arquitectura y arquitectura sostenible, es un modo de concebir el diseño arquitectónico de manera sostenible, buscando optimizar recursos naturales y sistemas de la edificación, de manera que minimiza el impacto ambiental de los edificios sobre el medio ambiente y sus habitantes.​​ Los principios de la arquitectura sustentable incluyen: La consideración de las condiciones climáticas, la hidrografía y los ecosistemas del entorno en que se construyen los edificios, para obtener el óptimo rendimiento con el menor impacto ambiental. La eficacia y moderación en"
+                }
+              },
+              {
+                "_id": "6b14bb36a5c9628a22c2e017",
+                "titulo": "Modelo de gestión para proyectos de arquitectura bioclimática en Colombia: un enfoque integral",
+                "idioma": "es",
+                "fuente": "OpenAlex (Acceso Abierto)",
+                "categoria": "arquitectura_sostenible",
+                "url": "https://hdl.handle.net/10819/29645",
+                "fecha": "2024-01-01T00:00:00",
+                "imagenes_relacionadas": [
+                  "6b14bac3a5c9628a22c2dfd2"
+                ],
+                "score": 0.8009703159332275,
+                "fragmento": {
+                  "chunk_index": 0,
+                  "estrategia_chunking": "semantic",
+                  "texto": "La investigación aborda el diseño de un modelo integral para gestionar proyectos de arquitectura bioclimática, integrando los principios de sostenibilidad, eficiencia energética y gestión estructurada. La introducción destaca la relevancia de este enfoque ante los desafíos ambientales actuales, como el cambio climático y la necesidad de optimizar recursos naturales."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "nombre": "Filtros híbridos: artículos en inglés sobre tecnología publicados en 2024",
+      "tipo": "texto-texto con filtros",
+      "endpoint": "/search",
+      "ejecuciones": [
+        {
+          "etiqueta": "D2",
+          "variante": null,
+          "payload": {
+            "query": "technology",
+            "modo": "hibrido",
+            "idioma": "en",
+            "categoria": "tecnologia_verde",
+            "fecha_desde": "2024-01-01T00:00:00Z",
+            "fecha_hasta": "2024-12-31T23:59:59Z",
+            "limit": 10
+          },
+          "status": 200,
+          "tiempo_ms": 322,
+          "respuesta": {
+            "query": "technology",
+            "modo": "hibrido",
+            "count": 1,
+            "results": [
+              {
+                "_id": "6b14bb6da5c9628a22c2e03e",
+                "titulo": "Integrated Battery and Hydrogen Energy Storage for Enhanced Grid Power Savings and Green Hydrogen Utilization",
+                "idioma": "en",
+                "fuente": "OpenAlex (Acceso Abierto)",
+                "categoria": "tecnologia_verde",
+                "url": "https://doi.org/10.3390/app14177631",
+                "fecha": "2024-08-29T00:00:00",
+                "score": 0.032787,
+                "fragmento": {
+                  "chunk_index": 5,
+                  "estrategia_chunking": "sentence-aware",
+                  "texto": "This study underscores the potential of BESSs and HESSs in stabilizing grid operations and integrating renewable energy. Future directions include advancements in storage technologies, enhanced EMS capabilities through artificial intelligence and machine learning, and the development of smart grid infrastructures. Policy recommendations stress the importance of regulatory support and stakeholder collaboration to drive innovation and scale deployment, ensuring a sustainable energy future."
+                },
+                "contenido_texto": "This study explores the integration and optimization of battery energy storage systems (BESSs) and hydrogen energy storage systems (HESSs) within an energy management system (EMS), using Kangwon National University’s Samcheok campus as a case study. This research focuses on designing BESSs and HESSs with specific technical specifications, such as energy capacities and power ratings, and their integration into the EMS. By employing MATLAB-based simulations, this study analyzes energy dynamics, grid interactions, and load management strategies under various operational scenarios. Real-time data from the campus are utilized to examine energy consumption, renewable energy generation, grid power fluctuations, and pricing dynamics, providing key insights for system optimization. This study finds that a BESS manages energy fluctuations between 0.5 kWh and 3.7 kWh over a 24 h period, with battery power remaining close to 4 W for extended periods. Grid power fluctuates between −5 kW and 75 kW, while grid prices range from 75 to 120 USD/kWh, peaking at 111 USD/kWh. Hydrogen energy storage varies from 1 kWh to 8 kWh, with hydrogen power ranging from −40 kW to 40 kW. Load management keeps power stable at around 35 kW, and PV power integration peaks at 48 kW by the 10th h. The findings highlight that BESSs and HESSs effectively manage energy distribution and storage, improving system efficiency, reducing energy costs by approximately 15%, and enhancing grid stability by 20%. This study underscores the potential of BESSs and HESSs in stabilizing grid operations and integrating renewable energy. Future directions include advancements in storage technologies, enhanced EMS capabilities through artificial intelligence and machine learning, and the development of smart grid infrastructures. Policy recommendations stress the importance of regulatory support and stakeholder collaboration to drive innovation and scale deployment, ensuring a sustainable energy future.",
+                "licencia": "CC-BY (Open Access)",
+                "autor": "Ki-Hyeon Kwon, Hyung-Bong Lee, Namyong Kim",
+                "tipo_fuente": "articulo_academico",
+                "anio_publicacion": 2024,
+                "citas": 79,
+                "doi": "https://doi.org/10.3390/app14177631",
+                "institucion": "Kangwon National University",
+                "revista": "Applied Sciences",
+                "tags": [
+                  "renewable energy",
+                  "energy storage",
+                  "grid",
+                  "power to gas",
+                  "automotive engineering",
+                  "tecnologia verde"
+                ],
+                "score_texto": 0.5023148148148148,
+                "score_vector": 0.6869964599609375
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "nombre": "Imágenes similares a una foto de arquitectura (img_057: jardines colgantes de One Central Park, Sydney)",
+      "tipo": "imagen-imagen",
+      "endpoint": "/imagenes/similares",
+      "ejecuciones": [
+        {
+          "etiqueta": "D3",
+          "variante": null,
+          "payload": {
+            "clave": "img_057",
+            "limit": 5
+          },
+          "status": 200,
+          "tiempo_ms": 223,
+          "respuesta": {
+            "count": 5,
+            "results": [
+              {
+                "_id": "6b14babda5c9628a22c2dfa1",
+                "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/East_Devon_%2C_Solar_Panel_Farm_-_geograph.org.uk_-_3946973.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+                "atribucion": "Lewis Clarke",
+                "categoria": "energia_solar",
+                "clave": "img_002",
+                "descripcion": "East Devon : Solar Panel Farm",
+                "fuente": "Wikimedia Commons",
+                "licencia": "CC BY-SA 2.0",
+                "modelo_embedding": "clip-ViT-B-32",
+                "score": 0.8740251064300537,
+                "articulos": [
+                  {
+                    "_id": "6b14bb48a5c9628a22c2e023",
+                    "titulo": "Breakthroughs in Perovskite Solar Cells: Advancing Efficiency and Stability for Next-Generation Photovoltaics",
+                    "idioma": "en",
+                    "fuente": "OpenAlex (Acceso Abierto)",
+                    "fecha": "2022-08-28T00:00:00"
+                  }
+                ]
+              },
+              {
+                "_id": "6b14babfa5c9628a22c2dfad",
+                "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Solar_panels_%2848306990857%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+                "atribucion": "U.S. Fish and Wildlife Service - Midwest Region",
+                "categoria": "energia_solar",
+                "clave": "img_014",
+                "descripcion": "Solar panels fill an old farm field in Minnesota. Photo by Courtney Celley/USFWS.",
+                "fuente": "Wikimedia Commons",
+                "licencia": "Public domain",
+                "modelo_embedding": "clip-ViT-B-32",
+                "score": 0.868685245513916,
+                "articulos": [
+                  {
+                    "_id": "6b14bb4aa5c9628a22c2e024",
+                    "titulo": "Photovoltaic properties of halide perovskites for solar cell application with efficiency greater than 18%",
+                    "idioma": "en",
+                    "fuente": "OpenAlex (Acceso Abierto)",
+                    "fecha": "2024-09-24T00:00:00"
+                  }
+                ]
+              },
+              {
+                "_id": "6b14bac3a5c9628a22c2dfd5",
+                "url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Cubierta_verde_de_Porxos_d%27en_Xifr%C3%A9_en_Barcelona_desde_el_aire_%28Estudio_Mataalta%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+                "atribucion": "Carlos Barruz para MataAlta",
+                "categoria": "arquitectura_sostenible",
+                "clave": "img_054",
+                "descripcion": "Vista aérea de la cubierta verde del conjunto patrimonial de Porxos d'en Xifré en Barcelona realizada por el estudio MataAlta",
+                "fuente": "Wikimedia Commons",
+                "licencia": "CC BY-SA 4.0",
+                "modelo_embedding": "clip-ViT-B-32",
+                "score": 0.8656395077705383,
+                "articulos": [
+                  {
+                    "_id": "6b14bb60a5c9628a22c2e033",
+                    "titulo": "The role of green building materials in sustainable architecture: Innovations, challenges, and future trends",
+                    "idioma": "en",
+                    "fuente": "OpenAlex (Acceso Abierto)",
+                    "fecha": "2024-08-30T00:00:00"
+                  }
+                ]
+              },
+              {
+                "_id": "6b14babfa5c9628a22c2dfb3",
+                "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Biogas_Photovoltaik_Wind.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+                "atribucion": "Florian Gerlach (Nawaro)",
+                "categoria": "energia_eolica",
+                "clave": "img_020",
+                "descripcion": "Renewable Energies: Biogas (fermenter), wind power and photovoltaics on a farm in Horstedt (Schleswig-Holstein/ Germany)",
+                "fuente": "Wikimedia Commons",
+                "licencia": "CC BY-SA 3.0",
+                "modelo_embedding": "clip-ViT-B-32",
+                "score": 0.8654798269271851,
+                "articulos": [
+                  {
+                    "_id": "6b14bb4ea5c9628a22c2e027",
+                    "titulo": "Development of offshore wind power and foundation technology for offshore wind turbines in China",
+                    "idioma": "en",
+                    "fuente": "OpenAlex (Acceso Abierto)",
+                    "fecha": "2022-11-24T00:00:00"
+                  }
+                ]
+              },
+              {
+                "_id": "6b14bac0a5c9628a22c2dfbc",
+                "url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Renewable_Energy_Systems_wind_turbine_2020-08-20.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+                "atribucion": "Colin",
+                "categoria": "energia_eolica",
+                "clave": "img_029",
+                "descripcion": "en:Renewable Energy Systems wind turbine.",
+                "fuente": "Wikimedia Commons",
+                "licencia": "CC BY-SA 4.0",
+                "modelo_embedding": "clip-ViT-B-32",
+                "score": 0.863873302936554,
+                "articulos": [
+                  {
+                    "_id": "6b14bbc5a5c9628a22c2e06e",
+                    "titulo": "Renewable energy",
+                    "idioma": "en",
+                    "fuente": "Wikipedia (EN)",
+                    "fecha": "2026-12-05T00:00:00"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "D4",
+      "nombre": "Imágenes a partir de una descripción",
+      "tipo": "multimodal (texto-imagen)",
+      "endpoint": "/imagenes/buscar",
+      "ejecuciones": [
+        {
+          "etiqueta": "D4",
+          "variante": null,
+          "payload": {
+            "texto": "edificios con arquitectura sostenible y techos verdes",
+            "limit": 5
+          },
+          "status": 200,
+          "tiempo_ms": 2369,
+          "respuesta": {
+            "texto": "edificios con arquitectura sostenible y techos verdes",
+            "count": 5,
+            "results": [
+              {
+                "_id": "6b14bac4a5c9628a22c2dfd9",
+                "url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Hanging_gardens_of_One_Central_Park%2C_Sydney.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+                "atribucion": "bobarc",
+                "categoria": "arquitectura_sostenible",
+                "clave": "img_057",
+                "descripcion": "Hanging gardens of One Central Park, Sydney",
+                "fuente": "Wikimedia Commons",
+                "licencia": "CC BY 2.0",
+                "modelo_embedding": "clip-ViT-B-32",
+                "score": 0.6571413278579712,
+                "articulos": [
+                  {
+                    "_id": "6b14bb7aa5c9628a22c2e047",
+                    "titulo": "Arquitectura bioclimática",
+                    "idioma": "es",
+                    "fuente": "Wikipedia (ES)",
+                    "fecha": "2026-11-04T00:00:00"
+                  }
+                ]
+              },
+              {
+                "_id": "6b14bac3a5c9628a22c2dfcf",
+                "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/Bere-architects_the-muse.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+                "atribucion": "Justin Bere",
+                "categoria": "arquitectura_sostenible",
+                "clave": "img_048",
+                "descripcion": "Photograph of The Muse, designed by Justin Bere.",
+                "fuente": "Wikimedia Commons",
+                "licencia": "CC BY-SA 4.0",
+                "modelo_embedding": "clip-ViT-B-32",
+                "score": 0.6493763327598572,
+                "articulos": [
+                  {
+                    "_id": "6b14bb13a5c9628a22c2dffa",
+                    "titulo": "Las Ciudades Inteligentes y los Sistemas de Transporte Inteligentes y Sustentables : El Caso de Seúl, Corea del Sur - Estudio de Caso : Programa de Líderes en Planificación de la Movilidad Urbana (LUTP)",
+                    "idioma": "es",
+                    "fuente": "Banco Mundial (Documents & Reports)",
+                    "fecha": "2021-12-01T00:00:00"
+                  }
+                ]
+              },
+              {
+                "_id": "6b14babfa5c9628a22c2dfb3",
+                "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Biogas_Photovoltaik_Wind.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+                "atribucion": "Florian Gerlach (Nawaro)",
+                "categoria": "energia_eolica",
+                "clave": "img_020",
+                "descripcion": "Renewable Energies: Biogas (fermenter), wind power and photovoltaics on a farm in Horstedt (Schleswig-Holstein/ Germany)",
+                "fuente": "Wikimedia Commons",
+                "licencia": "CC BY-SA 3.0",
+                "modelo_embedding": "clip-ViT-B-32",
+                "score": 0.6474711298942566,
+                "articulos": [
+                  {
+                    "_id": "6b14bb4ea5c9628a22c2e027",
+                    "titulo": "Development of offshore wind power and foundation technology for offshore wind turbines in China",
+                    "idioma": "en",
+                    "fuente": "OpenAlex (Acceso Abierto)",
+                    "fecha": "2022-11-24T00:00:00"
+                  }
+                ]
+              },
+              {
+                "_id": "6b14bac3a5c9628a22c2dfd4",
+                "url": "https://upload.wikimedia.org/wikipedia/commons/0/05/Cubierta_verde_de_Porxos_d%27en_Xifr%C3%A9_en_Barcelona_%28Estudio_Mataalta%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+                "atribucion": "Carlos Barruz para MataAlta",
+                "categoria": "arquitectura_sostenible",
+                "clave": "img_053",
+                "descripcion": "Vista de la cubierta verde del conjunto patrimonial de Porxos d'en Xifré en Barcelona realizada por el estudio MataAlta",
+                "fuente": "Wikimedia Commons",
+                "licencia": "CC BY-SA 4.0",
+                "modelo_embedding": "clip-ViT-B-32",
+                "score": 0.646331787109375,
+                "articulos": [
+                  {
+                    "_id": "6b14bb5ea5c9628a22c2e032",
+                    "titulo": "Optimizing passive solar design in Texas green buildings by integrating sustainable architectural features for maximum energy efficiency",
+                    "idioma": "en",
+                    "fuente": "OpenAlex (Acceso Abierto)",
+                    "fecha": "2024-06-30T00:00:00"
+                  }
+                ]
+              },
+              {
+                "_id": "6b14bac3a5c9628a22c2dfd5",
+                "url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Cubierta_verde_de_Porxos_d%27en_Xifr%C3%A9_en_Barcelona_desde_el_aire_%28Estudio_Mataalta%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+                "atribucion": "Carlos Barruz para MataAlta",
+                "categoria": "arquitectura_sostenible",
+                "clave": "img_054",
+                "descripcion": "Vista aérea de la cubierta verde del conjunto patrimonial de Porxos d'en Xifré en Barcelona realizada por el estudio MataAlta",
+                "fuente": "Wikimedia Commons",
+                "licencia": "CC BY-SA 4.0",
+                "modelo_embedding": "clip-ViT-B-32",
+                "score": 0.6425679922103882,
+                "articulos": [
+                  {
+                    "_id": "6b14bb60a5c9628a22c2e033",
+                    "titulo": "The role of green building materials in sustainable architecture: Innovations, challenges, and future trends",
+                    "idioma": "en",
+                    "fuente": "OpenAlex (Acceso Abierto)",
+                    "fecha": "2024-08-30T00:00:00"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "nombre": "RAG complejo: tendencias en energías renovables",
+      "tipo": "RAG multimodal (respuesta con fuentes e imágenes)",
+      "endpoint": "/rag",
+      "ejecuciones": [
+        {
+          "etiqueta": "D5",
+          "variante": null,
+          "payload": {
+            "question": "Explica las principales tendencias en energías renovables según los documentos",
+            "limit": 5,
+            "usuario_id": "demo"
+          },
+          "status": 200,
+          "tiempo_ms": 105768,
+          "respuesta": {
+            "consulta_id": "6b14c78badd401a5389a906b",
+            "question": "Explica las principales tendencias en energías renovables según los documentos",
+            "respuesta": "Según los documentos proporcionados, las principales tendencias y avances en energías renovables incluyen:\n\n* **Desarrollo en áreas clave e infraestructura:** Se destacan avances recientes enfocados en cuatro sectores principales: sistemas fotovoltaicos, energía eólica, hidrógeno verde y redes inteligentes (*Smart Grid*) [1].\n* **Evolución de los sistemas fotovoltaicos:** Se observa una mejora en su viabilidad económica y en su integración dentro de las redes eléctricas gracias a desarrollos continuos en materiales, eficiencia y tecnologías de almacenamiento [1].\n* **Hidrógeno verde para almacenamiento:** Avanza su producción como una solución para almacenar energía renovable a gran escala, aunque continúa afrontando retos técnicos y económicos [1].\n* **Integración en el diseño arquitectónico:** Existe una tendencia hacia la incorporación de paneles solares, turbinas eólicas y otras soluciones sostenibles directamente en los diseños arquitectónicos (arquitectura verde), con el objetivo de fomentar la autosuficiencia energética y disminuir las emisiones de gases de efecto invernadero [5].\n* **Transición energética global:** El despliegue de diversas fuentes renovables (como solar, eólica, geotérmica, hidroeléctrica, entre otras) sigue una tendencia fundamental hacia la transición a un sistema energético sostenible para sustituir a las fuentes fósiles y mitigar el cambio climático [2][3].",
+            "modelo": "gemini-3.8-flash",
+            "fuentes": [
+              {
+                "numero": 1,
+                "chunk_id": "6b14bb45dca24b97505f9d67",
+                "doc_id": "6b14bb45a5c9628a22c2e021",
+                "titulo": "Revisión de literatura en el diseño de sistemas híbridos de energía para minimizar costos, emisiones y maximizar producción",
+                "fuente": "OpenAlex (Acceso Abierto)",
+                "fecha": "2024-11-26T00:00:00",
+                "idioma": "es",
+                "categoria": "tecnologia_verde",
+                "chunk_index": 0,
+                "estrategia_chunking": "sentence-aware",
+                "score": 0.9081857204437256,
+                "fragmento": "El presente análisis revisa los avances recientes en cuatro áreas clave de la energía renovable y la infraestructura eléctrica: sistemas fotovoltaicos, hidrógeno verde, energía eólica y redes inteligentes (Smart Grid). Se destaca que los sistemas fotovoltaicos, ampliamente adoptados, están mejorando su viabilidad económica y su integración en redes eléctricas mediante desarrollos en materiales, eficiencia y almacenamiento. El hidrógeno verde, como solución para almacenar energía renovable a gran escala, avanza en producción y enfrenta desafíos técnicos y económicos."
+              },
+              {
+                "numero": 2,
+                "chunk_id": "6b14bb8cdca24b97505f9f48",
+                "doc_id": "6b14bb8ca5c9628a22c2e050",
+                "titulo": "Energía renovable",
+                "fuente": "Wikipedia (ES)",
+                "fecha": "2026-12-03T00:00:00",
+                "idioma": "es",
+                "categoria": "energia_eolica",
+                "chunk_index": 0,
+                "estrategia_chunking": "sentence-aware",
+                "score": 0.8959697484970093,
+                "fragmento": "Se denomina energía renovable a la energía que se obtiene a partir de fuentes naturales virtualmente inagotables, ya sea por la inmensa cantidad de energía que contienen, o porque son capaces de regenerarse por medios naturales.​ Entre las energías renovables se encuentran la energía eólica, la geotérmica, la hidroeléctrica, la mareomotriz, la solar, la biomasa y los biocombustibles. Las energías renovables desempeñan un papel fundamental en la transición hacia un sistema energético sostenible y son esenciales para mitigar el cambio climático."
+              },
+              {
+                "numero": 3,
+                "chunk_id": "6b14bb8cdca24b97505f9f49",
+                "doc_id": "6b14bb8ca5c9628a22c2e050",
+                "titulo": "Energía renovable",
+                "fuente": "Wikipedia (ES)",
+                "fecha": "2026-12-03T00:00:00",
+                "idioma": "es",
+                "categoria": "energia_eolica",
+                "chunk_index": 1,
+                "estrategia_chunking": "sentence-aware",
+                "score": 0.8912777304649353,
+                "fragmento": "Las energías renovables desempeñan un papel fundamental en la transición hacia un sistema energético sostenible y son esenciales para mitigar el cambio climático. El empleo de las fuentes de energía no renovables actuales tales como el petróleo, el gas natural o el carbón acarrea consigo problemas como la progresiva contaminación, o el aumento de las emisiones de los gases invernadero, como consecuencia de la obtención de energía procedente de su combustión."
+              },
+              {
+                "numero": 4,
+                "chunk_id": "6b14bb8cdca24b97505f9f4e",
+                "doc_id": "6b14bb8ca5c9628a22c2e050",
+                "titulo": "Energía renovable",
+                "fuente": "Wikipedia (ES)",
+                "fecha": "2026-12-03T00:00:00",
+                "idioma": "es",
+                "categoria": "energia_eolica",
+                "chunk_index": 6,
+                "estrategia_chunking": "sentence-aware",
+                "score": 0.888195812702179,
+                "fragmento": "partir de fuentes renovables.​​"
+              },
+              {
+                "numero": 5,
+                "chunk_id": "6b14bb65dca24b97505f9e3f",
+                "doc_id": "6b14bb64a5c9628a22c2e035",
+                "titulo": "GREEN ARCHITECTURE AND ENERGY EFFICIENCY: A REVIEW OF INNOVATIVE DESIGN AND CONSTRUCTION TECHNIQUES",
+                "fuente": "OpenAlex (Acceso Abierto)",
+                "fecha": "2024-01-24T00:00:00",
+                "idioma": "en",
+                "categoria": "arquitectura_sostenible",
+                "chunk_index": 3,
+                "estrategia_chunking": "sentence-aware",
+                "score": 0.8832653760910034,
+                "fragmento": "The review also highlights the significance of renewable energy sources, with an emphasis on incorporating solar panels, wind turbines, and other sustainable energy solutions into architectural designs. The integration of these technologies not only promotes energy self-sufficiency but also contributes to the overall reduction of greenhouse gas emissions. In conclusion, this paper encapsulates a comprehensive exploration of the symbiotic relationship between green architecture and energy efficiency."
+              }
+            ],
+            "imagenes": [
+              {
+                "_id": "6b14bac0a5c9628a22c2dfba",
+                "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/RES_Wind_Turbine_Kings_Langley_-_geograph.org.uk_-_2292289.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+                "atribucion": "Graham Hale",
+                "categoria": "energia_eolica",
+                "clave": "img_027",
+                "descripcion": "RES Wind Turbine Kings Langley",
+                "fuente": "Wikimedia Commons",
+                "licencia": "CC BY-SA 2.0",
+                "modelo_embedding": "clip-ViT-B-32"
+              },
+              {
+                "_id": "6b14bac4a5c9628a22c2dfd6",
+                "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/Green-dragon-fireplace-1.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+                "atribucion": "GaylaLin",
+                "categoria": "arquitectura_sostenible",
+                "clave": "img_055",
+                "descripcion": "Cob fireplace under construction at the Ecovillage Training Center, Summertown, Tennessee, USA.",
+                "fuente": "Wikimedia Commons",
+                "licencia": "Public domain",
+                "modelo_embedding": "clip-ViT-B-32"
+              },
+              {
+                "_id": "6b14bac4a5c9628a22c2dfd8",
+                "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/Gymnastics_Arena_of_San_Carlos_from_Arch_Jorge_Rigamonti_-_interior_-_2003.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+                "atribucion": "Jorge Rigamonti",
+                "categoria": "arquitectura_sostenible",
+                "clave": "img_056",
+                "descripcion": "Gymnastics Arena of San Carlos from Venezuelan architect Jorge Rigamonti. The photo shows the rectangular dome-shaped roof that is permeable to wind and light, and the tropical gardens throughout the inner perimeter that create a natural microclimate",
+                "fuente": "Wikimedia Commons",
+                "licencia": "CC BY-SA 3.0",
+                "modelo_embedding": "clip-ViT-B-32"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "D6",
+      "nombre": "Comparativo de chunking: la misma pregunta con cada estrategia",
+      "tipo": "comparativo de chunking",
+      "endpoint": "/rag",
+      "ejecuciones": [
+        {
+          "etiqueta": "D6 [fixed-size]",
+          "variante": "fixed-size",
+          "payload": {
+            "question": "Explica las principales tendencias en energías renovables según los documentos",
+            "limit": 5,
+            "estrategia_chunking": "fixed-size"
+          },
+          "status": 200,
+          "tiempo_ms": 104390,
+          "respuesta": {
+            "consulta_id": "6b14c7f3add401a5389a906c",
+            "question": "Explica las principales tendencias en energías renovables según los documentos",
+            "respuesta": "Según los documentos proporcionados, las principales tendencias en energías renovables abarcan aspectos de crecimiento en el mercado, avances tecnológicos y formas de implementación:\n\n* **Crecimiento continuo en la generación eléctrica:** La participación de las energías renovables en la generación mundial de electricidad ha ido en aumento, pasando del 20 % al 28 % entre 2011 y 2021 [5], y alcanzando un 34 % en 2025 (frente al 21 % en 1985) [3]. Además, se proyecta que los mercados nacionales sigan experimentando un fuerte crecimiento durante la década de 2020 y años posteriores [3].\n* **Mayor adopción por países:** En muchos países aportan más del 20 % del suministro energético total, algunos generan más de la mitad de su electricidad con estas fuentes e incluso unos pocos generan la totalidad de su electricidad mediante energías renovables [3].\n* **Avances tecnológicos específicos:**\n  * **Sistemas fotovoltaicos:** Presentan mejoras en su viabilidad económica e integración en las redes eléctricas gracias al desarrollo en materiales, eficiencia y almacenamiento [1].\n  * **Energía eólica:** Experimenta mejoras mediante el uso de turbinas más grandes [1].\n  * **Hidrógeno verde:** Avanza en su producción para posicionarse como una alternativa de almacenamiento a gran escala, aunque aún afronta retos técnicos y económicos [1].\n  * **Infraestructura:** Se observan avances clave en redes inteligentes (*Smart Grid*) [1].\n* **Electrificación y versatilidad de despliegue:** Con frecuencia se implementan de forma conjunta con una mayor electrificación (lo que permite mover vehículos y calor) y se adaptan a instalaciones de pequeña o gran escala, tanto en áreas urbanas como rurales [4].",
+            "modelo": "gemini-3.8-flash",
+            "fuentes": [
+              {
+                "numero": 1,
+                "chunk_id": "6b14bb45dca24b97505f9d65",
+                "doc_id": "6b14bb45a5c9628a22c2e021",
+                "titulo": "Revisión de literatura en el diseño de sistemas híbridos de energía para minimizar costos, emisiones y maximizar producción",
+                "fuente": "OpenAlex (Acceso Abierto)",
+                "fecha": "2024-11-26T00:00:00",
+                "idioma": "es",
+                "categoria": "tecnologia_verde",
+                "chunk_index": 0,
+                "estrategia_chunking": "fixed-size",
+                "score": 0.8989995718002319,
+                "fragmento": "El presente análisis revisa los avances recientes en cuatro áreas clave de la energía renovable y la infraestructura eléctrica: sistemas fotovoltaicos, hidrógeno verde, energía eólica y redes inteligentes (Smart Grid). Se destaca que los sistemas fotovoltaicos, ampliamente adoptados, están mejorando su viabilidad económica y su integración en redes eléctricas mediante desarrollos en materiales, eficiencia y almacenamiento. El hidrógeno verde, como solución para almacenar energía renovable a gran escala, avanza en producción y enfrenta desafíos técnicos y económicos. La energía eólica mejora con turbinas más grandes y"
+              },
+              {
+                "numero": 2,
+                "chunk_id": "6b14bb8cdca24b97505f9f42",
+                "doc_id": "6b14bb8ca5c9628a22c2e050",
+                "titulo": "Energía renovable",
+                "fuente": "Wikipedia (ES)",
+                "fecha": "2026-12-03T00:00:00",
+                "idioma": "es",
+                "categoria": "energia_eolica",
+                "chunk_index": 0,
+                "estrategia_chunking": "fixed-size",
+                "score": 0.8959697484970093,
+                "fragmento": "Se denomina energía renovable a la energía que se obtiene a partir de fuentes naturales virtualmente inagotables, ya sea por la inmensa cantidad de energía que contienen, o porque son capaces de regenerarse por medios naturales.​ Entre las energías renovables se encuentran la energía eólica, la geotérmica, la hidroeléctrica, la mareomotriz, la solar, la biomasa y los biocombustibles. Las energías renovables desempeñan un papel fundamental en la transición hacia un sistema energético sostenible y son esenciales para mitigar el cambio climático."
+              },
+              {
+                "numero": 3,
+                "chunk_id": "6b14bb8cdca24b97505f9f45",
+                "doc_id": "6b14bb8ca5c9628a22c2e050",
+                "titulo": "Energía renovable",
+                "fuente": "Wikipedia (ES)",
+                "fecha": "2026-12-03T00:00:00",
+                "idioma": "es",
+                "categoria": "energia_eolica",
+                "chunk_index": 3,
+                "estrategia_chunking": "fixed-size",
+                "score": 0.8834408521652222,
+                "fragmento": "del 2 % al 3 %.​ En 2025, las energías renovables representaron el 34 % de la generación mundial de electricidad, frente al 21 % de 1985.​ En muchos países del mundo, las energías renovables aportan más del 20 % de su suministro energético total. Algunos países generan más de la mitad de su electricidad a partir de energías renovables.​ Unos pocos países generan toda su electricidad a partir de energías renovables.​ Se prevé que los mercados nacionales de energías renovables sigan creciendo con fuerza en la década de 2020 y en años posteriores.​ El"
+              },
+              {
+                "numero": 4,
+                "chunk_id": "6b14bbc5dca24b97505fa0fa",
+                "doc_id": "6b14bbc5a5c9628a22c2e06e",
+                "titulo": "Renewable energy",
+                "fuente": "Wikipedia (EN)",
+                "fecha": "2026-12-05T00:00:00",
+                "idioma": "en",
+                "categoria": "energia_eolica",
+                "chunk_index": 0,
+                "estrategia_chunking": "fixed-size",
+                "score": 0.8644808530807495,
+                "fragmento": "Renewable energy (also called green energy) is energy made from renewable natural resources that are replenished on a human timescale. The most widely used renewable energy types are solar energy, wind power, bioenergy/biomass, and hydropower. Bioenergy and geothermal power are also significant in some countries. Renewable energy installations can be large or small and are suited for both urban and rural areas. Renewable energy is often deployed together with further electrification. This has several benefits: electricity can move heat and vehicles"
+              },
+              {
+                "numero": 5,
+                "chunk_id": "6b14bb8cdca24b97505f9f43",
+                "doc_id": "6b14bb8ca5c9628a22c2e050",
+                "titulo": "Energía renovable",
+                "fuente": "Wikipedia (ES)",
+                "fecha": "2026-12-03T00:00:00",
+                "idioma": "es",
+                "categoria": "energia_eolica",
+                "chunk_index": 1,
+                "estrategia_chunking": "fixed-size",
+                "score": 0.8630170822143555,
+                "fragmento": "papel fundamental en la transición hacia un sistema energético sostenible y son esenciales para mitigar el cambio climático. El empleo de las fuentes de energía no renovables actuales tales como el petróleo, el gas natural o el carbón acarrea consigo problemas como la progresiva contaminación, o el aumento de las emisiones de los gases invernadero, como consecuencia de la obtención de energía procedente de su combustión. De 2011 a 2021, las energías renovables aumentaron su participación en el suministro mundial de electricidad pasando de un 20 % a un 28 % mientras que el uso"
+              }
+            ],
+            "imagenes": [
+              {
+                "_id": "6b14bac0a5c9628a22c2dfba",
+                "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/RES_Wind_Turbine_Kings_Langley_-_geograph.org.uk_-_2292289.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+                "atribucion": "Graham Hale",
+                "categoria": "energia_eolica",
+                "clave": "img_027",
+                "descripcion": "RES Wind Turbine Kings Langley",
+                "fuente": "Wikimedia Commons",
+                "licencia": "CC BY-SA 2.0",
+                "modelo_embedding": "clip-ViT-B-32"
+              },
+              {
+                "_id": "6b14bac0a5c9628a22c2dfbb",
+                "url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Renewable_Energy_-_geograph.org.uk_-_232722.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+                "atribucion": "Roger Gilbertson",
+                "categoria": "energia_eolica",
+                "clave": "img_028",
+                "descripcion": "Renewable Energy. As seen from the road south of Bryn Llwyd.",
+                "fuente": "Wikimedia Commons",
+                "licencia": "CC BY-SA 2.0",
+                "modelo_embedding": "clip-ViT-B-32"
+              },
+              {
+                "_id": "6b14bac0a5c9628a22c2dfbc",
+                "url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Renewable_Energy_Systems_wind_turbine_2020-08-20.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+                "atribucion": "Colin",
+                "categoria": "energia_eolica",
+                "clave": "img_029",
+                "descripcion": "en:Renewable Energy Systems wind turbine.",
+                "fuente": "Wikimedia Commons",
+                "licencia": "CC BY-SA 4.0",
+                "modelo_embedding": "clip-ViT-B-32"
+              }
+            ]
+          }
+        },
+        {
+          "etiqueta": "D6 [sentence-aware]",
+          "variante": "sentence-aware",
+          "payload": {
+            "question": "Explica las principales tendencias en energías renovables según los documentos",
+            "limit": 5,
+            "estrategia_chunking": "sentence-aware"
+          },
+          "status": 200,
+          "tiempo_ms": 111400,
+          "respuesta": {
+            "consulta_id": "6b14c863add401a5389a906d",
+            "question": "Explica las principales tendencias en energías renovables según los documentos",
+            "respuesta": "Según los documentos proporcionados, las principales tendencias y avances en energías renovables son:\n\n* **Desarrollo e integración de tecnologías clave:** Se observan avances recientes en sistemas fotovoltaicos —los cuales mejoran su viabilidad económica e integración en la red eléctrica gracias a desarrollos en materiales, eficiencia y almacenamiento—, en energía eólica y en redes inteligentes (*Smart Grid*) [1].\n* **Almacenamiento a gran escala:** El hidrógeno verde avanza en su producción como una solución para almacenar energía renovable a gran escala, a pesar de afrontar retos técnicos y económicos [1].\n* **Integración en la arquitectura (arquitectura verde):** Existe una tendencia a incorporar paneles solares, turbinas eólicas y otras soluciones sostenibles en los diseños arquitectónicos para impulsar la autosuficiencia energética y disminuir las emisiones de gases de efecto invernadero [5].\n* **Transición hacia un modelo sostenible:** Las energías renovables (como la solar, eólica, geotérmica, hidroeléctrica, mareomotriz, biomasa y biocombustibles) son fundamentales en la transición energética global para mitigar el cambio climático y sustituir a los combustibles fósiles contaminantes [2][3].",
+            "modelo": "gemini-3.8-flash",
+            "fuentes": [
+              {
+                "numero": 1,
+                "chunk_id": "6b14bb45dca24b97505f9d67",
+                "doc_id": "6b14bb45a5c9628a22c2e021",
+                "titulo": "Revisión de literatura en el diseño de sistemas híbridos de energía para minimizar costos, emisiones y maximizar producción",
+                "fuente": "OpenAlex (Acceso Abierto)",
+                "fecha": "2024-11-26T00:00:00",
+                "idioma": "es",
+                "categoria": "tecnologia_verde",
+                "chunk_index": 0,
+                "estrategia_chunking": "sentence-aware",
+                "score": 0.9081857204437256,
+                "fragmento": "El presente análisis revisa los avances recientes en cuatro áreas clave de la energía renovable y la infraestructura eléctrica: sistemas fotovoltaicos, hidrógeno verde, energía eólica y redes inteligentes (Smart Grid). Se destaca que los sistemas fotovoltaicos, ampliamente adoptados, están mejorando su viabilidad económica y su integración en redes eléctricas mediante desarrollos en materiales, eficiencia y almacenamiento. El hidrógeno verde, como solución para almacenar energía renovable a gran escala, avanza en producción y enfrenta desafíos técnicos y económicos."
+              },
+              {
+                "numero": 2,
+                "chunk_id": "6b14bb8cdca24b97505f9f48",
+                "doc_id": "6b14bb8ca5c9628a22c2e050",
+                "titulo": "Energía renovable",
+                "fuente": "Wikipedia (ES)",
+                "fecha": "2026-12-03T00:00:00",
+                "idioma": "es",
+                "categoria": "energia_eolica",
+                "chunk_index": 0,
+                "estrategia_chunking": "sentence-aware",
+                "score": 0.8959697484970093,
+                "fragmento": "Se denomina energía renovable a la energía que se obtiene a partir de fuentes naturales virtualmente inagotables, ya sea por la inmensa cantidad de energía que contienen, o porque son capaces de regenerarse por medios naturales.​ Entre las energías renovables se encuentran la energía eólica, la geotérmica, la hidroeléctrica, la mareomotriz, la solar, la biomasa y los biocombustibles. Las energías renovables desempeñan un papel fundamental en la transición hacia un sistema energético sostenible y son esenciales para mitigar el cambio climático."
+              },
+              {
+                "numero": 3,
+                "chunk_id": "6b14bb8cdca24b97505f9f49",
+                "doc_id": "6b14bb8ca5c9628a22c2e050",
+                "titulo": "Energía renovable",
+                "fuente": "Wikipedia (ES)",
+                "fecha": "2026-12-03T00:00:00",
+                "idioma": "es",
+                "categoria": "energia_eolica",
+                "chunk_index": 1,
+                "estrategia_chunking": "sentence-aware",
+                "score": 0.8912777304649353,
+                "fragmento": "Las energías renovables desempeñan un papel fundamental en la transición hacia un sistema energético sostenible y son esenciales para mitigar el cambio climático. El empleo de las fuentes de energía no renovables actuales tales como el petróleo, el gas natural o el carbón acarrea consigo problemas como la progresiva contaminación, o el aumento de las emisiones de los gases invernadero, como consecuencia de la obtención de energía procedente de su combustión."
+              },
+              {
+                "numero": 4,
+                "chunk_id": "6b14bb8cdca24b97505f9f4e",
+                "doc_id": "6b14bb8ca5c9628a22c2e050",
+                "titulo": "Energía renovable",
+                "fuente": "Wikipedia (ES)",
+                "fecha": "2026-12-03T00:00:00",
+                "idioma": "es",
+                "categoria": "energia_eolica",
+                "chunk_index": 6,
+                "estrategia_chunking": "sentence-aware",
+                "score": 0.888195812702179,
+                "fragmento": "partir de fuentes renovables.​​"
+              },
+              {
+                "numero": 5,
+                "chunk_id": "6b14bb65dca24b97505f9e3f",
+                "doc_id": "6b14bb64a5c9628a22c2e035",
+                "titulo": "GREEN ARCHITECTURE AND ENERGY EFFICIENCY: A REVIEW OF INNOVATIVE DESIGN AND CONSTRUCTION TECHNIQUES",
+                "fuente": "OpenAlex (Acceso Abierto)",
+                "fecha": "2024-01-24T00:00:00",
+                "idioma": "en",
+                "categoria": "arquitectura_sostenible",
+                "chunk_index": 3,
+                "estrategia_chunking": "sentence-aware",
+                "score": 0.8832653760910034,
+                "fragmento": "The review also highlights the significance of renewable energy sources, with an emphasis on incorporating solar panels, wind turbines, and other sustainable energy solutions into architectural designs. The integration of these technologies not only promotes energy self-sufficiency but also contributes to the overall reduction of greenhouse gas emissions. In conclusion, this paper encapsulates a comprehensive exploration of the symbiotic relationship between green architecture and energy efficiency."
+              }
+            ],
+            "imagenes": [
+              {
+                "_id": "6b14bac0a5c9628a22c2dfba",
+                "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/RES_Wind_Turbine_Kings_Langley_-_geograph.org.uk_-_2292289.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+                "atribucion": "Graham Hale",
+                "categoria": "energia_eolica",
+                "clave": "img_027",
+                "descripcion": "RES Wind Turbine Kings Langley",
+                "fuente": "Wikimedia Commons",
+                "licencia": "CC BY-SA 2.0",
+                "modelo_embedding": "clip-ViT-B-32"
+              },
+              {
+                "_id": "6b14bac4a5c9628a22c2dfd6",
+                "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/Green-dragon-fireplace-1.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+                "atribucion": "GaylaLin",
+                "categoria": "arquitectura_sostenible",
+                "clave": "img_055",
+                "descripcion": "Cob fireplace under construction at the Ecovillage Training Center, Summertown, Tennessee, USA.",
+                "fuente": "Wikimedia Commons",
+                "licencia": "Public domain",
+                "modelo_embedding": "clip-ViT-B-32"
+              },
+              {
+                "_id": "6b14bac4a5c9628a22c2dfd8",
+                "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/Gymnastics_Arena_of_San_Carlos_from_Arch_Jorge_Rigamonti_-_interior_-_2003.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+                "atribucion": "Jorge Rigamonti",
+                "categoria": "arquitectura_sostenible",
+                "clave": "img_056",
+                "descripcion": "Gymnastics Arena of San Carlos from Venezuelan architect Jorge Rigamonti. The photo shows the rectangular dome-shaped roof that is permeable to wind and light, and the tropical gardens throughout the inner perimeter that create a natural microclimate",
+                "fuente": "Wikimedia Commons",
+                "licencia": "CC BY-SA 3.0",
+                "modelo_embedding": "clip-ViT-B-32"
+              }
+            ]
+          }
+        },
+        {
+          "etiqueta": "D6 [semantic]",
+          "variante": "semantic",
+          "payload": {
+            "question": "Explica las principales tendencias en energías renovables según los documentos",
+            "limit": 5,
+            "estrategia_chunking": "semantic"
+          },
+          "status": 502,
+          "tiempo_ms": 8229,
+          "respuesta": {
+            "detail": "Gemini devolvió un error (503): This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+          }
+        }
+      ]
+    }
+  ]
+}

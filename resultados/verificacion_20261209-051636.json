@@ -1,0 +1,143 @@
+{
+  "fecha": "2026-12-09T05:16:33.968576+00:00",
+  "base_de_datos": "rag_nosql",
+  "modelo_embeddings": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "colecciones": {
+    "articulos": {
+      "existe": true,
+      "documentos": 109,
+      "validador": true,
+      "validationLevel": "strict",
+      "validationAction": "error",
+      "indices": [
+        "_id_",
+        "articulos_text_idx",
+        "categoria_idx",
+        "fecha_idioma_idx",
+        "tags_idx",
+        "titulo_fuente_idx"
+      ],
+      "indices_faltantes": [],
+      "ok": true
+    },
+    "imagenes": {
+      "existe": true,
+      "documentos": 60,
+      "validador": true,
+      "validationLevel": "strict",
+      "validationAction": "error",
+      "indices": [
+        "_id_",
+        "imagenes_url_unique_idx"
+      ],
+      "indices_faltantes": [],
+      "ok": true
+    },
+    "chunks": {
+      "existe": true,
+      "documentos": 1557,
+      "validador": true,
+      "validationLevel": "strict",
+      "validationAction": "error",
+      "indices": [
+        "_id_",
+        "chunks_documento_estrategia_idx",
+        "chunks_estrategia_doc_idx"
+      ],
+      "indices_faltantes": [],
+      "ok": true
+    },
+    "consultas": {
+      "existe": true,
+      "documentos": 3,
+      "validador": true,
+      "validationLevel": "strict",
+      "validationAction": "error",
+      "indices": [
+        "_id_",
+        "consultas_usuario_fecha_idx"
+      ],
+      "indices_faltantes": [],
+      "ok": true
+    },
+    "evaluaciones": {
+      "existe": true,
+      "documentos": 0,
+      "validador": true,
+      "validationLevel": "strict",
+      "validationAction": "error",
+      "indices": [
+        "_id_",
+        "evaluaciones_consulta_idx",
+        "evaluaciones_lote_estrategia_idx"
+      ],
+      "indices_faltantes": [],
+      "ok": true
+    },
+    "usuarios": {
+      "existe": true,
+      "documentos": 1,
+      "validador": true,
+      "validationLevel": "strict",
+      "validationAction": "error",
+      "indices": [
+        "_id_",
+        "email_unique_idx",
+        "usuario_id_unique_idx"
+      ],
+      "indices_faltantes": [],
+      "ok": true
+    }
+  },
+  "indices_vectoriales": [
+    {
+      "nombre": "chunks_vector_index",
+      "existe": true,
+      "tipo": "vectorSearch",
+      "estado": "READY",
+      "consultable": true,
+      "dimensiones": 384,
+      "similitud": "cosine",
+      "filtros": [
+        "categoria",
+        "estrategia_chunking",
+        "fecha",
+        "idioma"
+      ],
+      "filtros_faltantes": [],
+      "ok": true
+    },
+    {
+      "nombre": "imagenes_vector_index",
+      "existe": true,
+      "tipo": "vectorSearch",
+      "estado": "READY",
+      "consultable": true,
+      "dimensiones": 512,
+      "similitud": "cosine",
+      "filtros": [
+        "categoria"
+      ],
+      "filtros_faltantes": [],
+      "ok": true
+    }
+  ],
+  "chunks_por_estrategia_y_modelo": [
+    {
+      "estrategia": "fixed-size",
+      "modelo": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "chunks": 435
+    },
+    {
+      "estrategia": "semantic",
+      "modelo": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "chunks": 595
+    },
+    {
+      "estrategia": "sentence-aware",
+      "modelo": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "chunks": 527
+    }
+  ],
+  "ok": true
+}

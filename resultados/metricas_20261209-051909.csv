@@ -1,0 +1,4 @@
+﻿estrategia,k,consultas_evaluadas,hit_at_5,mrr
+fixed-size,5,10,0.8,0.625
+sentence-aware,5,10,0.8,0.6083
+semantic,5,10,0.6,0.5

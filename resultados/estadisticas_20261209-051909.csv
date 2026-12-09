@@ -1,0 +1,4 @@
+﻿estrategia,chunks,articulos,chunks_por_articulo,tokens_promedio,tokens_max,palabras_promedio,palabras_min,palabras_max,parametros
+fixed-size,435,109,3.99,112.5,126,76.3,13,104,"{""version"": ""3.0"", ""solapamiento_tokens"": 24, ""max_tokens"": 128}"
+sentence-aware,527,109,4.83,100.9,126,68.2,4,101,"{""version"": ""3.0"", ""max_oraciones"": 5, ""solapamiento_oraciones"": 1, ""max_tokens"": 128}"
+semantic,595,109,5.46,69.4,126,46.8,1,101,"{""version"": ""3.0"", ""umbral_similitud"": 0.8, ""comparacion"": ""oraciones consecutivas (coseno)"", ""min_oraciones"": 2, ""max_oraciones"": 8, ""max_tokens"": 128}"
