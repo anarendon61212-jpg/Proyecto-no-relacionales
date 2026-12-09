@@ -11,8 +11,8 @@ Fuente: `resultados/verificacion_20261209-051636.json` (`backend/scripts/verific
 | articulos | 109 | strict/error | fecha_idioma_idx, categoria_idx, tags_idx, titulo_fuente_idx, articulos_text_idx |
 | imagenes | 60 (todas con embedding CLIP) | strict/error | imagenes_url_unique_idx |
 | chunks | 1557 | strict/error | chunks_documento_estrategia_idx, chunks_estrategia_doc_idx |
-| consultas | registro de cada consulta RAG | strict/error | consultas_usuario_fecha_idx |
-| evaluaciones | 20 (RAGAS) | strict/error | evaluaciones_lote_estrategia_idx, evaluaciones_consulta_idx |
+| consultas | registro de cada consulta RAG (crece con cada /rag) | strict/error | consultas_usuario_fecha_idx |
+| evaluaciones | 0 al verificar; 20 después de RAGAS (sección 4) | strict/error | evaluaciones_lote_estrategia_idx, evaluaciones_consulta_idx |
 | usuarios | historial embebido | strict/error | usuario_id_unique_idx, email_unique_idx |
 
 | Índice vectorial | Estado | Dimensiones | Filtros |
