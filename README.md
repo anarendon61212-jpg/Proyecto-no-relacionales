@@ -229,6 +229,10 @@ El juez es Gemini (la misma `GEMINI_API_KEY`, temperatura 0) y `answer_relevancy
 - `--estrategias` elige qué estrategias evaluar (por defecto las tres) y `--workers` cuántas llamadas simultáneas hace el juez. Con la cuota gratuita de Gemini conviene evaluar una estrategia por ejecución.
 - Con la capa gratuita de Gemini el script espera `--pausa` segundos entre respuestas (4.5 por defecto) y, si Gemini responde 429 por límite por minuto, espera lo que indica y reintenta. Si se agota la cuota diaria se detiene: usa un modelo con más cuota, por ejemplo `$env:GEMINI_MODEL="gemini-3.5-flash-lite"` en PowerShell solo para esa ejecución.
 
+## Resultados
+
+El resumen de la ejecución sobre el dataset real (estado de la base, demostración, experimento de chunking y RAGAS, con sus limitaciones) está en [`docs/resultados.md`](docs/resultados.md). Los archivos completos de cada ejecución están en `resultados/`.
+
 ## Pruebas
 
 ```powershell
